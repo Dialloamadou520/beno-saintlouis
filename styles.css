@@ -270,9 +270,14 @@ textarea { resize: vertical; }
   filter: blur(40px);
   z-index: -1;
 }
+.hero-visual picture { display: block; }
 .hero-visual img {
+  display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.15);
   border-radius: 28px;
   box-shadow: 0 30px 80px rgba(2,6,23,0.5);
   animation: heroFloat 7s ease-in-out infinite;
