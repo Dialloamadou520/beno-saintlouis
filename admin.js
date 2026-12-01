@@ -335,7 +335,7 @@ function renderDashboard() {
         <div class="panel-item-dot event"></div>
         <div class="panel-item-text">
           <div class="panel-item-title">${escape(ev.title)}</div>
-          <div class="panel-item-date">${ev.day} ${ev.month} ${ev.year} · ${escape(ev.type)}</div>
+          <div class="panel-item-date">${ev.day && ev.month ? `${ev.day} ${ev.month} ${ev.year}` : 'Date à venir'} · ${escape(ev.type)}</div>
         </div>
         <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
       </div>`).join('');
@@ -442,7 +442,7 @@ function renderEventsTable(filter = '') {
         ${ev.registration !== false ? '<span class="badge badge-formation" style="margin-top:4px">Inscription requise</span>' : ''}
       </td>
       <td><span class="badge badge-event">${escape(ev.type)}</span></td>
-      <td>${ev.day} ${ev.month} ${ev.year}</td>
+      <td>${ev.day && ev.month ? `${ev.day} ${ev.month} ${ev.year}` : 'À venir'}</td>
       <td>${escape(ev.location)}</td>
       <td>
         <div class="row-actions">
@@ -663,19 +663,19 @@ function eventsForm(item = {}) {
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Jour *</label>
-          <input type="text" id="f_day" value="${item.day || ''}" placeholder="15" required maxlength="2">
+          <label>Jour</label>
+          <input type="text" id="f_day" value="${item.day || ''}" placeholder="15" maxlength="2">
         </div>
         <div class="form-group">
-          <label>Mois *</label>
-          <input type="text" id="f_month" value="${item.month || ''}" placeholder="AVR" required maxlength="4">
-          <div class="form-hint">Abréviation : JAN, FEV, MAR, AVR, MAI, JUN, JUL, AOU, SEP, OCT, NOV, DEC</div>
+          <label>Mois</label>
+          <input type="text" id="f_month" value="${item.month || ''}" placeholder="AVR" maxlength="4">
+          <div class="form-hint">Abréviation : JAN, FEV, MAR, AVR, MAI, JUN, JUL, AOU, SEP, OCT, NOV, DEC. Laisser jour et mois vides pour « Date à venir ».</div>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Année *</label>
-          <input type="text" id="f_year" value="${item.year || '2025'}" placeholder="2025" required maxlength="4">
+          <label>Année</label>
+          <input type="text" id="f_year" value="${item.year || ''}" placeholder="2026" maxlength="4">
         </div>
         <div class="form-group">
           <label>Horaire *</label>
