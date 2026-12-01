@@ -381,6 +381,7 @@ function showPage(pageId) {
   if (pageId === 'actualites') renderAllNews();
   if (pageId === 'evenements') renderAllEvents();
   if (pageId === 'clubs')      renderClubs();
+  if (pageId === 'formulaires') populateInscriptionSelects();
   if (pageId === 'bureau')     renderBureau();
 
   return false;
@@ -484,6 +485,66 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLight
 // ============================================================
 // FORMULAIRES (démo)
 // ============================================================
+function populateInscriptionSelects() {
+  const evSel = document.getElementById('eventSelect');
+  if (evSel) {
+    const events = getData('benosl_events', DEFAULT_EVENTS);
+    evSel.innerHTML = '<option value="">Choisissez un événement</option>' + events.map(ev => {
+      const label = `${ev.title} (${ev.day} ${ev.month} ${ev.year})`;
+      return `<option value="${escapeAttr(label)}">${escapeAttr(label)}</option>`;
+    }).join('');
+  }
+  const clubSel = document.getElementById('clubSelect');
+  if (clubSel) {
+    const clubs = getData('benosl_clubs', DEFAULT_CLUBS);
+    clubSel.innerHTML = '<option value="">Choisissez un club</option>' +
+      clubs.map(c => `<option value="${escapeAttr(c.name)}">${escapeAttr(c.name)}</option>`).join('');
+  }
+}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function submitInscription(e, type) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  const data = Object.fromEntries(new FormData(form).entries());
+  const trim = v => (v || '').trim() || null;
+  let message = trim(data.message);
+  if (type === 'club') {
+    message = [data.motivation && `Motivation : ${data.motivation.trim()}`, data.competences && `Compétences : ${data.competences.trim()}`]
+      .filter(Boolean).join('\n\n') || null;
+  }
+  const row = {
+    type,
+    activite: trim(data.activite),
+    prenom: trim(data.prenom),
+    nom: trim(data.nom),
+    email: trim(data.email),
+    telephone: trim(data.telephone),
+    filiere: trim(data.filiere),
+    niveau: trim(data.niveau),
+    message
+  };
+  if (!window.benoSupabase) {
+    showToast('Les inscriptions sont momentanément indisponibles. Contactez le bureau.');
+    return;
+  }
+  btn.disabled = true;
+  const { error } = await window.benoSupabase.from('beno_inscriptions').insert(row);
+  btn.disabled = false;
+  if (error) {
+    showToast("Erreur : l'inscription n'a pas pu être enregistrée. Réessayez.");
+    return;
+  }
+  showToast(type === 'club'
+    ? `✓ Candidature envoyée pour ${row.activite} !`
+    : `✓ Inscription enregistrée pour ${row.activite} !`);
+  form.reset();
+}
+
 function submitForm(e, type) {
   e.preventDefault();
   showToast(`✓ ${type} soumis avec succès ! Nous vous contacterons bientôt.`);
@@ -533,6 +594,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHomeEvents();
   renderClubs();
   renderBureau();
+  populateInscriptionSelects();
   animateStats();
 
   // Ré-animer après rendu dynamique
