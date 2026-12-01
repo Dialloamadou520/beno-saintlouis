@@ -213,7 +213,9 @@ function renderHomeEvents() {
         <div class="event-meta"><i class="fas fa-clock"></i> ${ev.time} &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
         <p>${ev.description}</p>
       </div>
-      <button class="btn btn-sm" onclick="showPage('evenements')">S'inscrire</button>
+      ${needsRegistration(ev)
+        ? `<button class="btn btn-sm" onclick="openInscription(${Number(ev.id)})">S'inscrire</button>`
+        : `<button class="btn btn-sm btn-outline" onclick="showPage('evenements')">Détails</button>`}
     </div>`).join('');
 }
 
@@ -350,12 +352,14 @@ function renderAllEvents() {
           ${ev.audience ? `<div><i class="fas fa-users"></i> ${ev.audience}</div>` : ''}
         </div>
         <p>${ev.description}</p>
-        ${ev.featured
+        ${!needsRegistration(ev)
+          ? `<div class="event-free"><i class="fas fa-door-open"></i> Entrée libre, sans inscription</div>`
+          : ev.featured
           ? `<div class="event-actions">
-               <button class="btn btn-primary" onclick="showPage('formulaires')"><i class="fas fa-user-plus"></i> S'inscrire</button>
+               <button class="btn btn-primary" onclick="openInscription(${Number(ev.id)})"><i class="fas fa-user-plus"></i> S'inscrire</button>
                <button class="btn btn-outline"><i class="fas fa-share-alt"></i> Partager</button>
              </div>`
-          : `<button class="btn btn-primary btn-full" onclick="showPage('formulaires')">S'inscrire</button>`
+          : `<button class="btn btn-primary btn-full" onclick="openInscription(${Number(ev.id)})">S'inscrire</button>`
         }
       </div>
     </div>`).join('');
@@ -485,13 +489,31 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLight
 // ============================================================
 // FORMULAIRES (démo)
 // ============================================================
+function needsRegistration(ev) {
+  return ev.registration !== false;
+}
+
+function eventLabel(ev) {
+  return `${ev.title} (${ev.day} ${ev.month} ${ev.year})`;
+}
+
+function openInscription(eventId) {
+  showPage('formulaires');
+  showForm('event-form', document.querySelector('.form-tab'));
+  const sel = document.getElementById('eventSelect');
+  const opt = sel && sel.querySelector(`option[data-id="${Number(eventId)}"]`);
+  if (opt) sel.value = opt.value;
+}
+
 function populateInscriptionSelects() {
   const evSel = document.getElementById('eventSelect');
   if (evSel) {
-    const events = getData('benosl_events', DEFAULT_EVENTS);
-    evSel.innerHTML = '<option value="">Choisissez un événement</option>' + events.map(ev => {
-      const label = `${ev.title} (${ev.day} ${ev.month} ${ev.year})`;
-      return `<option value="${escapeAttr(label)}">${escapeAttr(label)}</option>`;
+    const events = getData('benosl_events', DEFAULT_EVENTS).filter(needsRegistration);
+    evSel.innerHTML = (events.length
+      ? '<option value="">Choisissez un événement</option>'
+      : '<option value="">Aucune activité ouverte aux inscriptions</option>') + events.map(ev => {
+      const label = eventLabel(ev);
+      return `<option value="${escapeAttr(label)}" data-id="${Number(ev.id)}">${escapeAttr(label)}</option>`;
     }).join('');
   }
   const clubSel = document.getElementById('clubSelect');

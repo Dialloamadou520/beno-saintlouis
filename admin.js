@@ -439,6 +439,7 @@ function renderEventsTable(filter = '') {
       <td class="row-title">
         ${escape(ev.title)}
         ${ev.featured ? '<span class="badge badge-featured" style="margin-top:4px">À la une</span>' : ''}
+        ${ev.registration !== false ? '<span class="badge badge-formation" style="margin-top:4px">Inscription requise</span>' : ''}
       </td>
       <td><span class="badge badge-event">${escape(ev.type)}</span></td>
       <td>${ev.day} ${ev.month} ${ev.year}</td>
@@ -698,6 +699,10 @@ function eventsForm(item = {}) {
         <input type="checkbox" id="f_featured" ${item.featured ? 'checked' : ''}>
         <span>Mettre à la une (affiché en grand sur la page Événements)</span>
       </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f_registration" ${item.registration !== false ? 'checked' : ''}>
+        <span>Inscription requise (affiche le bouton « S'inscrire » sur le site)</span>
+      </label>
       <div class="modal-footer">
         <button type="button" class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
         <button type="submit" class="btn-save">
@@ -723,6 +728,7 @@ function saveEventItem(e) {
     audience:    document.getElementById('f_audience').value.trim(),
     description: document.getElementById('f_desc').value.trim(),
     featured:    document.getElementById('f_featured').checked,
+    registration: document.getElementById('f_registration').checked,
     photo:       document.getElementById('f_photo').value.trim(),
     color
   };
