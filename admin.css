@@ -557,3 +557,4 @@ label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--gray
 @media (max-width: 600px) {
   .inscrits-filters select { max-width: none; }
 }
+.admin-main { min-width: 0; }
