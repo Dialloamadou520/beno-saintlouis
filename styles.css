@@ -255,69 +255,39 @@ textarea { resize: vertical; }
   max-width: 1200px;
   margin: 0 auto;
   padding: 48px 24px 120px;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 56px;
-  align-items: center;
-}
-.hero-visual { margin: 0; position: relative; width: 100%; }
-.hero-visual::before {
-  content: '';
-  position: absolute;
-  inset: 8% -6% -6% 8%;
-  border-radius: 32px;
-  background: linear-gradient(135deg, rgba(34,197,94,0.35), rgba(245,158,11,0.3));
-  filter: blur(40px);
-  z-index: -1;
-}
-.hero-visual picture { display: block; }
-.hero-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 28px;
-  box-shadow: 0 30px 80px rgba(2,6,23,0.5);
-  animation: heroFloat 7s ease-in-out infinite;
-}
-@keyframes heroFloat {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-visual img, .hero-scroll-hint { animation: none; }
 }
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, #0b1330 0%, #142a6e 45%, #1d4ed8 100%);
   z-index: 0;
+  background-color: #0b1330;
+  background-image: url('hero-eno-saint-louis.jpg');
+  background-image: image-set(url('hero-eno-saint-louis.webp') type('image/webp'), url('hero-eno-saint-louis.jpg') type('image/jpeg'));
+  background-size: cover;
+  background-position: center 58%;
+  animation: heroZoom 12s ease-out both;
 }
 .hero-bg::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-}
-.hero-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
   background:
-    radial-gradient(circle at 15% 30%, rgba(59,130,246,0.35) 0%, transparent 45%),
-    radial-gradient(circle at 85% 75%, rgba(34,197,94,0.22) 0%, transparent 40%);
+    linear-gradient(90deg, rgba(11,19,48,0.9) 0%, rgba(11,19,48,0.68) 40%, rgba(11,19,48,0.2) 72%, rgba(11,19,48,0) 100%),
+    linear-gradient(0deg, rgba(11,19,48,0.75) 0%, transparent 30%);
+}
+@keyframes heroZoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg, .hero-scroll-hint { animation: none; }
 }
 .hero-content {
   position: relative;
   z-index: 1;
   color: white;
+  max-width: 640px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.35);
 }
 .hero-logo {
   width: 104px; height: 104px;
@@ -1296,11 +1266,12 @@ textarea { resize: vertical; }
 
 @media (max-width: 1024px) {
   .hero { text-align: center; }
-  .hero-inner { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; }
+  .hero-inner { padding-top: 56px; }
+  .hero-content { margin: 0 auto; }
+  .hero-bg::before { background: linear-gradient(180deg, rgba(11,19,48,0.7) 0%, rgba(11,19,48,0.6) 50%, rgba(11,19,48,0.85) 100%); }
   .hero-logo { margin-left: auto; margin-right: auto; }
   .hero-subtitle { margin-left: auto; margin-right: auto; }
   .hero-actions { justify-content: center; }
-  .hero-visual { max-width: 560px; margin: 0 auto; }
   .hero-scroll-hint { display: none; }
   .clubs-grid { grid-template-columns: repeat(2, 1fr); }
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1328,8 +1299,12 @@ textarea { resize: vertical; }
   .nav-menu a.nav-cta { margin-left: 0; margin-top: 8px; text-align: center; justify-content: center; display: flex; }
   .nav-menu { top: 100%; max-height: calc(100vh - 70px); overflow-y: auto; }
   .hero { min-height: auto; }
-  .hero-inner { padding: 40px 20px 96px; gap: 32px; }
-  .hero-visual img { border-radius: 20px; }
+  .hero-inner { padding: 40px 20px 96px; }
+  .hero-bg {
+    background-image: url('hero-eno-saint-louis-sm.jpg');
+    background-image: image-set(url('hero-eno-saint-louis-sm.webp') type('image/webp'), url('hero-eno-saint-louis-sm.jpg') type('image/jpeg'));
+    background-position: 30% center;
+  }
   .hero-logo { width: 84px; height: 84px; margin-bottom: 20px; }
   .hero-title { font-size: 2rem; }
   .hero-subtitle { font-size: 1rem; }
