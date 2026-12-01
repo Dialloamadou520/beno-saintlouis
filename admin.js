@@ -1,0 +1,975 @@
+/* ============================================================
+   BENO_SL — Script Administration
+   Mot de passe par défaut : benosl2025
+   ============================================================ */
+
+const KEYS = { news: 'benosl_news', events: 'benosl_events', clubs: 'benosl_clubs', members: 'benosl_members', session: 'benosl_admin' };
+const PASSWORD = 'benosl2025';
+
+const CAT_LABELS = { annonce: 'Annonce', formation: 'Formation', opportunite: 'Opportunité', info: 'Info académique' };
+const CAT_CLASSES = { annonce: 'badge-annonce', formation: 'badge-formation', opportunite: 'badge-opportunite', info: 'badge-info' };
+
+// Données par défaut (synchronisées avec main.js)
+const DEFAULT_NEWS = [
+  { id: 1, color: 1, category: 'annonce', date: '2025-04-10', title: 'Réunion générale des étudiants — Convocation officielle', excerpt: 'Le bureau des étudiants vous convie à une réunion générale pour discuter des projets du semestre.', content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 dans l\'amphithéâtre A.' },
+  { id: 2, color: 2, category: 'opportunite', date: '2025-04-05', title: 'Appel à candidatures — Clubs étudiants 2025', excerpt: 'Les inscriptions pour rejoindre les clubs étudiants sont désormais ouvertes.', content: 'Les inscriptions pour rejoindre les clubs étudiants de l\'ENO de Saint-Louis sont désormais ouvertes.' },
+  { id: 3, color: 3, category: 'formation', date: '2025-04-01', title: 'Atelier de développement personnel et leadership', excerpt: 'Un atelier de développement personnel est organisé pour les étudiants volontaires.', content: 'Un atelier interactif sur le leadership et le développement personnel est organisé.' },
+  { id: 4, color: 4, category: 'info', date: '2025-03-28', title: 'Calendrier des examens du 2ème semestre', excerpt: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible.', content: 'Le calendrier officiel des examens est disponible sur le tableau d\'affichage.' },
+  { id: 5, color: 5, category: 'annonce', date: '2025-03-25', title: 'Résultats de la Journée d\'intégration 2025', excerpt: 'La journée d\'intégration des nouveaux étudiants a été un franc succès !', content: 'Plus de 200 étudiants ont participé à la journée d\'intégration.' },
+  { id: 6, color: 6, category: 'opportunite', date: '2025-03-20', title: 'Bourse de mobilité — Université Numérique CHK', excerpt: 'L\'Université Numérique CHK propose des bourses de mobilité pour les étudiants méritants.', content: 'Renseignez-vous auprès du bureau des étudiants.' }
+];
+
+const DEFAULT_MEMBERS = [
+  { id: 1, name: '[Nom du Président]',   role: 'Président',                 filiere: '[Filière — Niveau]', description: 'Assure la coordination générale des activités, représente les étudiants auprès des instances concernées et veille à la bonne marche du bureau.', facebook: '#', twitter: '#', linkedin: '#', featured: true,  order: 1 },
+  { id: 2, name: '[Nom du VP]',          role: 'Vice-Président',            filiere: '[Filière]',          description: 'Seconde le président et le remplace en cas d\'absence. Supervise les commissions.',                                                              facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 2 },
+  { id: 3, name: '[Nom du SG]',          role: 'Secrétaire Général',        filiere: '[Filière]',          description: 'Gère la documentation, les archives et les procès-verbaux des réunions du bureau.',                                                              facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 3 },
+  { id: 4, name: '[Nom du Trésorier]',   role: 'Trésorier',                 filiere: '[Filière]',          description: 'Gère les finances du bureau, suit le budget et assure la transparence financière.',                                                               facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 4 },
+  { id: 5, name: '[Nom du Chargé Com.]', role: 'Chargé de Communication',   filiere: '[Filière]',          description: 'Gère les réseaux sociaux, la communication interne et externe du bureau.',                                                                        facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 5 },
+  { id: 6, name: '[Nom du Responsable]', role: 'Resp. Clubs & Associations', filiere: '[Filière]',         description: 'Coordonne les clubs étudiants et assure le lien entre eux et le bureau exécutif.',                                                               facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 6 },
+  { id: 7, name: '[Nom du Responsable]', role: 'Resp. Événements',          filiere: '[Filière]',          description: 'Planifie et organise tous les événements officiels du bureau des étudiants.',                                                                     facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 7 }
+];
+
+const ROLE_BADGES = {
+  'Président':          'gold',
+  'Vice-Président':     'blue',
+  'Secrétaire Général': 'green',
+  'Trésorier':          'purple',
+};
+
+const DEFAULT_CLUBS = [
+  { id: 1, color: 1, icon: 'fas fa-laptop-code',  name: 'Club Numérique',      responsible: '[Nom]', description: 'Explorer le monde du numérique à travers des ateliers de programmation, hackathons, et projets innovants.', activities: 'Hackathons,Coding sessions,Projets web' },
+  { id: 2, color: 2, icon: 'fas fa-comments',      name: 'Club Débat',          responsible: '[Nom]', description: 'Développez vos capacités oratoires, d\'argumentation et de pensée critique à travers des joutes verbales.', activities: 'Débats,Conférences,Compétitions' },
+  { id: 3, color: 3, icon: 'fas fa-futbol',         name: 'Club Sport',          responsible: '[Nom]', description: 'Pratiquez et compétitez dans différentes disciplines sportives : football, basketball, volleyball et plus.', activities: 'Football,Basketball,Tournois' },
+  { id: 4, color: 4, icon: 'fas fa-palette',        name: 'Club Culturel',       responsible: '[Nom]', description: 'Célébrez la richesse culturelle à travers l\'art, la musique, la danse, le théâtre et les expositions.', activities: 'Art,Théâtre,Musique' },
+  { id: 5, color: 5, icon: 'fas fa-lightbulb',      name: 'Club Leadership',     responsible: '[Nom]', description: 'Développez vos compétences de leadership, de management et d\'entrepreneuriat pour votre future carrière.', activities: 'Leadership,Entrepreneuriat,Coaching' },
+  { id: 6, color: 6, icon: 'fas fa-flask',          name: 'Club Sciences',       responsible: '[Nom]', description: 'Explorez les sciences à travers des expériences, des projets de recherche et des concours académiques.', activities: 'Expériences,Recherche,Expositions' },
+  { id: 7, color: 7, icon: 'fas fa-camera',         name: 'Club Média',          responsible: '[Nom]', description: 'Créez du contenu multimédia : reportages, podcasts, vidéos pour documenter la vie estudiantine.', activities: 'Photographie,Vidéo,Podcasts' },
+  { id: 8, color: 8, icon: 'fas fa-music',          name: 'Club Arts & Lettres', responsible: '[Nom]', description: 'Exprimez votre créativité à travers la littérature, la poésie, la musique et les arts plastiques.', activities: 'Poésie,Littérature,Musique' }
+];
+
+const CLUB_COLORS = [
+  '',
+  'linear-gradient(135deg,#1e3a8a,#3b82f6)',
+  'linear-gradient(135deg,#7c2d12,#f97316)',
+  'linear-gradient(135deg,#14532d,#22c55e)',
+  'linear-gradient(135deg,#831843,#ec4899)',
+  'linear-gradient(135deg,#451a03,#f59e0b)',
+  'linear-gradient(135deg,#312e81,#6366f1)',
+  'linear-gradient(135deg,#0c4a6e,#0ea5e9)',
+  'linear-gradient(135deg,#3b0764,#a855f7)'
+];
+
+const CLUB_ICONS = [
+  'fas fa-laptop-code','fas fa-comments','fas fa-futbol','fas fa-palette',
+  'fas fa-lightbulb','fas fa-flask','fas fa-camera','fas fa-music',
+  'fas fa-book-open','fas fa-globe','fas fa-microphone','fas fa-paint-brush',
+  'fas fa-chess','fas fa-running','fas fa-theater-masks','fas fa-robot'
+];
+
+const DEFAULT_EVENTS = [
+  { id: 1, color: 1, featured: true,  title: 'Journée d\'intégration 2025',        type: 'Intégration', day: '15', month: 'AVR', year: '2025', time: '9h00 — 17h00',   location: 'Campus ENO Saint-Louis',  audience: 'Tous les étudiants', description: 'Grande journée d\'accueil et d\'intégration des nouveaux étudiants.' },
+  { id: 2, color: 2, featured: false, title: 'Tournoi inter-filières de football', type: 'Sportif',     day: '22', month: 'AVR', year: '2025', time: '14h00 — 18h00', location: 'Terrain sportif ENO',      audience: '', description: 'Compétition sportive amicale entre les différentes filières.' },
+  { id: 3, color: 3, featured: false, title: 'Débattons — Édition Printemps',      type: 'Débat',       day: '30', month: 'AVR', year: '2025', time: '15h00 — 18h00', location: 'Amphithéâtre A',           audience: '', description: 'Concours de débat sur des thématiques d\'actualité.' },
+  { id: 4, color: 4, featured: false, title: 'Atelier CV & Recherche d\'emploi',   type: 'Formation',   day: '10', month: 'MAI', year: '2025', time: '9h00 — 12h00',  location: 'Salle informatique',      audience: '', description: 'Atelier pratique sur la rédaction de CV et les entretiens.' },
+  { id: 5, color: 5, featured: false, title: 'Soirée culturelle des nations',       type: 'Culturel',    day: '20', month: 'MAI', year: '2025', time: '18h00 — 22h00', location: 'Cour de l\'ENO',          audience: '', description: 'Célébration de la diversité culturelle avec danses et musique.' },
+  { id: 6, color: 6, featured: false, title: 'Conférence sur l\'entrepreneuriat',   type: 'Conférence',  day: '05', month: 'JUN', year: '2025', time: '10h00 — 13h00', location: 'Grand amphithéâtre',      audience: '', description: 'Des entrepreneurs partagent leurs expériences et conseils.' }
+];
+
+// ============================================================
+// UTILITAIRES
+// ============================================================
+function getData(key, defaults) {
+  try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : defaults; } catch { return defaults; }
+}
+function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function genId() { return Date.now() + Math.floor(Math.random() * 1000); }
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function escape(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// AUTHENTIFICATION
+// ============================================================
+function handleLogin(e) {
+  e.preventDefault();
+  const pwd = document.getElementById('pwdInput').value;
+  const errEl = document.getElementById('loginError');
+  if (pwd === PASSWORD) {
+    sessionStorage.setItem(KEYS.session, 'true');
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('adminApp').style.display = 'flex';
+    initApp();
+  } else {
+    errEl.classList.add('show');
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+    setTimeout(() => errEl.classList.remove('show'), 3000);
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem(KEYS.session);
+  document.getElementById('adminApp').style.display = 'none';
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('pwdInput').value = '';
+}
+
+function togglePwd() {
+  const input = document.getElementById('pwdInput');
+  const icon = document.getElementById('eyeIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+
+// ============================================================
+// NAVIGATION SECTIONS
+// ============================================================
+function showSection(name, navEl) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const sec = document.getElementById('section-' + name);
+  if (sec) sec.classList.add('active');
+
+  const titles = { dashboard: 'Tableau de bord', news: 'Actualités', events: 'Événements', clubs: 'Clubs', bureau: 'Le Bureau Exécutif' };
+  document.getElementById('headerTitle').textContent = titles[name] || name;
+
+  if (navEl) navEl.classList.add('active');
+  else {
+    const el = document.querySelector(`[data-section="${name}"]`);
+    if (el) el.classList.add('active');
+  }
+
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'news')      renderNewsTable();
+  if (name === 'events')    renderEventsTable();
+  if (name === 'clubs')     renderClubsTable();
+  if (name === 'bureau')    renderBureauTable();
+
+  // Fermer sidebar sur mobile
+  if (window.innerWidth <= 900) {
+    document.getElementById('adminSidebar').classList.remove('open');
+  }
+  return false;
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('adminSidebar');
+  if (window.innerWidth <= 900) {
+    sb.classList.toggle('open');
+  } else {
+    sb.classList.toggle('closed');
+    document.getElementById('adminMain').classList.toggle('expanded');
+  }
+}
+
+// ============================================================
+// INITIALISATION
+// ============================================================
+function initApp() {
+  if (!localStorage.getItem(KEYS.news))    saveData(KEYS.news,    DEFAULT_NEWS);
+  if (!localStorage.getItem(KEYS.events))  saveData(KEYS.events,  DEFAULT_EVENTS);
+  if (!localStorage.getItem(KEYS.clubs))   saveData(KEYS.clubs,   DEFAULT_CLUBS);
+  if (!localStorage.getItem(KEYS.members)) saveData(KEYS.members, DEFAULT_MEMBERS);
+
+  updateCounts();
+  renderDashboard();
+  renderNewsTable();
+  renderEventsTable();
+  renderClubsTable();
+  renderBureauTable();
+}
+
+function updateCounts() {
+  const news    = getData(KEYS.news,    DEFAULT_NEWS);
+  const events  = getData(KEYS.events,  DEFAULT_EVENTS);
+  const clubs   = getData(KEYS.clubs,   DEFAULT_CLUBS);
+  const members = getData(KEYS.members, DEFAULT_MEMBERS);
+  document.getElementById('navNewsCount').textContent    = news.length;
+  document.getElementById('navEventsCount').textContent  = events.length;
+  document.getElementById('navClubsCount').textContent   = clubs.length;
+  document.getElementById('navBureauCount').textContent  = members.length;
+  document.getElementById('dashNewsCount').textContent   = news.length;
+  document.getElementById('dashEventsCount').textContent = events.length;
+  document.getElementById('dashClubsCount').textContent  = clubs.length;
+  document.getElementById('dashBureauCount').textContent = members.length;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  updateCounts();
+  const news   = getData(KEYS.news,   DEFAULT_NEWS).slice(0, 5);
+  const events = getData(KEYS.events, DEFAULT_EVENTS).slice(0, 5);
+
+  const newsList = document.getElementById('dashNewsList');
+  if (news.length === 0) {
+    newsList.innerHTML = '<div class="panel-empty">Aucune actualité publiée.</div>';
+  } else {
+    newsList.innerHTML = news.map(n => `
+      <div class="panel-item" onclick="showSection('news');editItem('news',${n.id})">
+        <div class="panel-item-dot ${n.category}"></div>
+        <div class="panel-item-text">
+          <div class="panel-item-title">${escape(n.title)}</div>
+          <div class="panel-item-date">${fmtDate(n.date)} · ${CAT_LABELS[n.category] || n.category}</div>
+        </div>
+        <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
+      </div>`).join('');
+  }
+
+  const eventsList = document.getElementById('dashEventsList');
+  if (events.length === 0) {
+    eventsList.innerHTML = '<div class="panel-empty">Aucun événement programmé.</div>';
+  } else {
+    eventsList.innerHTML = events.map(ev => `
+      <div class="panel-item" onclick="showSection('events');editItem('events',${ev.id})">
+        <div class="panel-item-dot event"></div>
+        <div class="panel-item-text">
+          <div class="panel-item-title">${escape(ev.title)}</div>
+          <div class="panel-item-date">${ev.day} ${ev.month} ${ev.year} · ${escape(ev.type)}</div>
+        </div>
+        <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
+      </div>`).join('');
+  }
+
+  const members = getData(KEYS.members, DEFAULT_MEMBERS).sort((a,b) => (a.order||99)-(b.order||99)).slice(0, 5);
+  const bureauList = document.getElementById('dashBureauList');
+  if (bureauList) {
+    if (members.length === 0) {
+      bureauList.innerHTML = '<div class="panel-empty">Aucun membre enregistré.</div>';
+    } else {
+      bureauList.innerHTML = members.map(m => `
+        <div class="panel-item" onclick="showSection('bureau');editItem('bureau',${m.id})">
+          <div class="panel-item-dot ${m.featured ? 'annonce' : 'info'}"></div>
+          <div class="panel-item-text">
+            <div class="panel-item-title">${escape(m.name)}</div>
+            <div class="panel-item-date">${escape(m.role)}${m.featured ? ' · ⭐ Président' : ''}</div>
+          </div>
+          <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
+        </div>`).join('');
+    }
+  }
+
+  const clubs = getData(KEYS.clubs, DEFAULT_CLUBS).slice(0, 5);
+  const clubsList = document.getElementById('dashClubsList');
+  if (clubsList) {
+    if (clubs.length === 0) {
+      clubsList.innerHTML = '<div class="panel-empty">Aucun club enregistré.</div>';
+    } else {
+      clubsList.innerHTML = clubs.map(c => `
+        <div class="panel-item" onclick="showSection('clubs');editItem('clubs',${c.id})">
+          <div class="panel-item-dot" style="background:${CLUB_COLORS[c.color]||CLUB_COLORS[1]};width:18px;height:18px;border-radius:4px;flex-shrink:0"></div>
+          <div class="panel-item-text">
+            <div class="panel-item-title"><i class="${c.icon}" style="margin-right:6px"></i>${escape(c.name)}</div>
+            <div class="panel-item-date">Resp. : ${escape(c.responsible)}</div>
+          </div>
+          <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
+        </div>`).join('');
+    }
+  }
+}
+
+// ============================================================
+// TABLE ACTUALITÉS
+// ============================================================
+function renderNewsTable(filter = '') {
+  const news = getData(KEYS.news, DEFAULT_NEWS);
+  const tbody = document.getElementById('newsTableBody');
+  const empty = document.getElementById('newsEmpty');
+  const filtered = filter ? news.filter(n =>
+    n.title.toLowerCase().includes(filter.toLowerCase()) ||
+    (CAT_LABELS[n.category] || '').toLowerCase().includes(filter.toLowerCase())
+  ) : news;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map((n, i) => `
+    <tr>
+      <td class="row-num">${i + 1}</td>
+      <td class="row-title">
+        ${escape(n.title)}
+        <span>${escape(n.excerpt)}</span>
+      </td>
+      <td><span class="badge ${CAT_CLASSES[n.category] || ''}">${CAT_LABELS[n.category] || n.category}</span></td>
+      <td>${fmtDate(n.date)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-edit" onclick="editItem('news',${n.id})" title="Modifier"><i class="fas fa-pen"></i></button>
+          <button class="btn-del"  onclick="confirmDelete('news',${n.id},'${escape(n.title).replace(/'/g,"\\'")}') " title="Supprimer"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ============================================================
+// TABLE ÉVÉNEMENTS
+// ============================================================
+function renderEventsTable(filter = '') {
+  const events = getData(KEYS.events, DEFAULT_EVENTS);
+  const tbody = document.getElementById('eventsTableBody');
+  const empty = document.getElementById('eventsEmpty');
+  const filtered = filter ? events.filter(ev =>
+    ev.title.toLowerCase().includes(filter.toLowerCase()) ||
+    ev.type.toLowerCase().includes(filter.toLowerCase()) ||
+    ev.location.toLowerCase().includes(filter.toLowerCase())
+  ) : events;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map((ev, i) => `
+    <tr>
+      <td class="row-num">${i + 1}</td>
+      <td class="row-title">
+        ${escape(ev.title)}
+        ${ev.featured ? '<span class="badge badge-featured" style="margin-top:4px">À la une</span>' : ''}
+      </td>
+      <td><span class="badge badge-event">${escape(ev.type)}</span></td>
+      <td>${ev.day} ${ev.month} ${ev.year}</td>
+      <td>${escape(ev.location)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn-edit" onclick="editItem('events',${ev.id})" title="Modifier"><i class="fas fa-pen"></i></button>
+          <button class="btn-del"  onclick="confirmDelete('events',${ev.id},'${escape(ev.title).replace(/'/g,"\\'")}') " title="Supprimer"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ============================================================
+// TABLE BUREAU
+// ============================================================
+function renderBureauTable(filter = '') {
+  const members = getData(KEYS.members, DEFAULT_MEMBERS).sort((a,b) => (a.order||99)-(b.order||99));
+  const tbody   = document.getElementById('bureauTableBody');
+  const empty   = document.getElementById('bureauEmpty');
+  const filtered = filter
+    ? members.filter(m =>
+        m.name.toLowerCase().includes(filter.toLowerCase()) ||
+        m.role.toLowerCase().includes(filter.toLowerCase()))
+    : members;
+
+  if (filtered.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map((m, i) => {
+    const badgeColor = ROLE_BADGES[m.role] || 'gray';
+    const badgeStyle = {
+      gold:   'background:#fef3c7;color:#92400e',
+      blue:   'background:#eff6ff;color:#1e3a8a',
+      green:  'background:#f0fdf4;color:#16a34a',
+      purple: 'background:#f5f3ff;color:#7c3aed',
+      gray:   'background:#f3f4f6;color:#374151'
+    }[badgeColor] || 'background:#f3f4f6;color:#374151';
+
+    return `
+      <tr>
+        <td class="row-num">${i + 1}</td>
+        <td class="row-title">
+          ${escape(m.name)}
+          <span>${escape(m.filiere)}</span>
+        </td>
+        <td><span class="badge" style="${badgeStyle}">${escape(m.role)}</span></td>
+        <td>${escape(m.filiere)}</td>
+        <td style="text-align:center">${m.featured ? '<span style="color:#f59e0b;font-size:1.1rem">⭐</span>' : '—'}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-edit" onclick="editItem('bureau',${m.id})" title="Modifier"><i class="fas fa-pen"></i></button>
+            <button class="btn-del"  onclick="confirmDelete('bureau',${m.id},'${escape(m.name).replace(/'/g,"\\'")}') " title="Supprimer"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// TABLE CLUBS
+// ============================================================
+function renderClubsTable(filter = '') {
+  const clubs  = getData(KEYS.clubs, DEFAULT_CLUBS);
+  const tbody  = document.getElementById('clubsTableBody');
+  const empty  = document.getElementById('clubsEmpty');
+  const filtered = filter
+    ? clubs.filter(c =>
+        c.name.toLowerCase().includes(filter.toLowerCase()) ||
+        c.responsible.toLowerCase().includes(filter.toLowerCase()))
+    : clubs;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map((c, i) => {
+    const bg   = CLUB_COLORS[c.color] || CLUB_COLORS[1];
+    const acts = c.activities ? c.activities.split(',').slice(0,3).map(a => `<span class="badge badge-event" style="margin-right:4px">${escape(a.trim())}</span>`).join('') : '—';
+    return `
+      <tr>
+        <td class="row-num">${i + 1}</td>
+        <td>
+          <div style="width:32px;height:32px;border-radius:8px;background:${bg};display:flex;align-items:center;justify-content:center;color:white;font-size:0.9rem">
+            <i class="${c.icon}"></i>
+          </div>
+        </td>
+        <td class="row-title">${escape(c.name)}</td>
+        <td>${escape(c.responsible)}</td>
+        <td>${acts}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-edit" onclick="editItem('clubs',${c.id})" title="Modifier"><i class="fas fa-pen"></i></button>
+            <button class="btn-del"  onclick="confirmDelete('clubs',${c.id},'${escape(c.name).replace(/'/g,"\\'")}') " title="Supprimer"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// RECHERCHE
+// ============================================================
+function searchTable(type, value) {
+  if (type === 'news')   renderNewsTable(value);
+  if (type === 'events') renderEventsTable(value);
+  if (type === 'clubs')  renderClubsTable(value);
+  if (type === 'bureau') renderBureauTable(value);
+}
+
+// ============================================================
+// MODAL — ACTUALITÉS
+// ============================================================
+function newsForm(item = {}) {
+  const isEdit = !!item.id;
+  const colors = [1,2,3,4,5,6].map(c => `
+    <div class="color-opt c${c} ${(item.color || 1) == c ? 'selected' : ''}"
+         onclick="selectColor(${c}, this)" data-val="${c}"></div>`).join('');
+
+  return `
+    <form id="itemForm" onsubmit="saveNewsItem(event)">
+      <input type="hidden" id="itemId" value="${item.id || ''}">
+      <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" id="f_title" value="${escape(item.title || '')}" placeholder="Titre de l'actualité" required maxlength="120">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Catégorie *</label>
+          <select id="f_category" required>
+            <option value="annonce"    ${item.category==='annonce'    ?'selected':''}>Annonce</option>
+            <option value="formation"  ${item.category==='formation'  ?'selected':''}>Formation</option>
+            <option value="opportunite"${item.category==='opportunite'?'selected':''}>Opportunité</option>
+            <option value="info"       ${item.category==='info'       ?'selected':''}>Info académique</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date de publication *</label>
+          <input type="date" id="f_date" value="${item.date || ''}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Résumé (affiché en aperçu) *</label>
+        <textarea id="f_excerpt" rows="2" placeholder="Courte description visible sur la page d'accueil..." required maxlength="200">${item.excerpt || ''}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Contenu complet *</label>
+        <textarea id="f_content" rows="5" placeholder="Texte complet de l'actualité..." required>${item.content || ''}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Couleur de l'image</label>
+        <div class="color-preview">${colors}</div>
+        <input type="hidden" id="f_color" value="${item.color || 1}">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-${isEdit ? 'save' : 'plus'}"></i> ${isEdit ? 'Enregistrer' : 'Publier'}
+        </button>
+      </div>
+    </form>`;
+}
+
+function saveNewsItem(e) {
+  e.preventDefault();
+  const id    = document.getElementById('itemId').value;
+  const color = parseInt(document.getElementById('f_color').value) || 1;
+  const item  = {
+    id:       id ? parseInt(id) : genId(),
+    title:    document.getElementById('f_title').value.trim(),
+    category: document.getElementById('f_category').value,
+    date:     document.getElementById('f_date').value,
+    excerpt:  document.getElementById('f_excerpt').value.trim(),
+    content:  document.getElementById('f_content').value.trim(),
+    color
+  };
+  let news = getData(KEYS.news, DEFAULT_NEWS);
+  if (id) {
+    news = news.map(n => n.id === parseInt(id) ? item : n);
+    adminToast('✓ Actualité mise à jour avec succès', 'success');
+  } else {
+    news.unshift(item);
+    adminToast('✓ Actualité publiée avec succès', 'success');
+  }
+  saveData(KEYS.news, news);
+  closeModal();
+  renderNewsTable();
+  renderDashboard();
+}
+
+// ============================================================
+// MODAL — ÉVÉNEMENTS
+// ============================================================
+function eventsForm(item = {}) {
+  const isEdit = !!item.id;
+  const colors = [1,2,3,4,5,6].map(c => `
+    <div class="color-opt c${c} ${(item.color || 1) == c ? 'selected' : ''}"
+         onclick="selectColor(${c}, this)" data-val="${c}"></div>`).join('');
+  const types = ['Intégration','Sportif','Débat','Formation','Culturel','Conférence','Réunion','Sortie pédagogique','Autre'];
+
+  return `
+    <form id="itemForm" onsubmit="saveEventItem(event)">
+      <input type="hidden" id="itemId" value="${item.id || ''}">
+      <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" id="f_title" value="${escape(item.title || '')}" placeholder="Titre de l'événement" required maxlength="120">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Type *</label>
+          <select id="f_type" required>
+            ${types.map(t => `<option value="${t}" ${item.type===t?'selected':''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Couleur</label>
+          <div class="color-preview">${colors}</div>
+          <input type="hidden" id="f_color" value="${item.color || 1}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jour *</label>
+          <input type="text" id="f_day" value="${item.day || ''}" placeholder="15" required maxlength="2">
+        </div>
+        <div class="form-group">
+          <label>Mois *</label>
+          <input type="text" id="f_month" value="${item.month || ''}" placeholder="AVR" required maxlength="4">
+          <div class="form-hint">Abréviation : JAN, FEV, MAR, AVR, MAI, JUN, JUL, AOU, SEP, OCT, NOV, DEC</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Année *</label>
+          <input type="text" id="f_year" value="${item.year || '2025'}" placeholder="2025" required maxlength="4">
+        </div>
+        <div class="form-group">
+          <label>Horaire *</label>
+          <input type="text" id="f_time" value="${item.time || ''}" placeholder="9h00 — 17h00" required maxlength="30">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Lieu *</label>
+        <input type="text" id="f_location" value="${escape(item.location || '')}" placeholder="Campus ENO, Amphithéâtre A..." required maxlength="100">
+      </div>
+      <div class="form-group">
+        <label>Public cible</label>
+        <input type="text" id="f_audience" value="${escape(item.audience || '')}" placeholder="Tous les étudiants, Licence 1..." maxlength="80">
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="f_desc" rows="4" placeholder="Description complète de l'événement..." required>${item.description || ''}</textarea>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f_featured" ${item.featured ? 'checked' : ''}>
+        <span>Mettre à la une (affiché en grand sur la page Événements)</span>
+      </label>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-${isEdit ? 'save' : 'plus'}"></i> ${isEdit ? 'Enregistrer' : 'Ajouter'}
+        </button>
+      </div>
+    </form>`;
+}
+
+function saveEventItem(e) {
+  e.preventDefault();
+  const id    = document.getElementById('itemId').value;
+  const color = parseInt(document.getElementById('f_color').value) || 1;
+  const item  = {
+    id:          id ? parseInt(id) : genId(),
+    title:       document.getElementById('f_title').value.trim(),
+    type:        document.getElementById('f_type').value,
+    day:         document.getElementById('f_day').value.trim(),
+    month:       document.getElementById('f_month').value.trim().toUpperCase(),
+    year:        document.getElementById('f_year').value.trim(),
+    time:        document.getElementById('f_time').value.trim(),
+    location:    document.getElementById('f_location').value.trim(),
+    audience:    document.getElementById('f_audience').value.trim(),
+    description: document.getElementById('f_desc').value.trim(),
+    featured:    document.getElementById('f_featured').checked,
+    color
+  };
+  let events = getData(KEYS.events, DEFAULT_EVENTS);
+  if (id) {
+    events = events.map(ev => ev.id === parseInt(id) ? item : ev);
+    adminToast('✓ Événement mis à jour avec succès', 'success');
+  } else {
+    events.push(item);
+    adminToast('✓ Événement ajouté avec succès', 'success');
+  }
+  saveData(KEYS.events, events);
+  closeModal();
+  renderEventsTable();
+  renderDashboard();
+}
+
+// ============================================================
+// MODAL — BUREAU
+// ============================================================
+const ROLES_LIST = [
+  'Président', 'Vice-Président', 'Secrétaire Général', 'Trésorier',
+  'Chargé de Communication', 'Resp. Clubs & Associations', 'Resp. Événements',
+  'Resp. Sport', 'Resp. Culturel', 'Commissaire aux Comptes', 'Autre'
+];
+
+function bureauForm(item = {}) {
+  const isEdit = !!item.id;
+  return `
+    <form id="itemForm" onsubmit="saveMemberItem(event)">
+      <input type="hidden" id="itemId" value="${item.id || ''}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input type="text" id="f_firstname" value="${escape((item.name||'').split(' ')[0])}" placeholder="Prénom" required maxlength="40">
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" id="f_lastname" value="${escape((item.name||'').split(' ').slice(1).join(' '))}" placeholder="Nom de famille" required maxlength="40">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Poste / Rôle *</label>
+          <select id="f_role" required onchange="handleRoleOther(this)">
+            ${ROLES_LIST.map(r => `<option value="${r}" ${item.role===r?'selected':''}>${r}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group" id="roleOtherGroup" style="${!ROLES_LIST.includes(item.role)||item.role==='Autre'?'':'display:none'}">
+          <label>Précisez le poste</label>
+          <input type="text" id="f_role_other" value="${escape(!ROLES_LIST.slice(0,-1).includes(item.role) ? item.role : '')}" placeholder="Nom du poste..." maxlength="60">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Filière & Niveau *</label>
+        <input type="text" id="f_filiere" value="${escape(item.filiere||'')}" placeholder="Ex : Informatique — Licence 2" required maxlength="80">
+      </div>
+      <div class="form-group">
+        <label>Description / Rôle détaillé *</label>
+        <textarea id="f_desc" rows="3" placeholder="Décrivez le rôle de ce membre au sein du bureau..." required maxlength="300">${item.description||''}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Ordre d'affichage</label>
+        <input type="number" id="f_order" value="${item.order||99}" min="1" max="99">
+        <div class="form-hint">1 = affiché en premier. Le Président doit être marqué "À la une" ci-dessous.</div>
+      </div>
+      <div style="border-top:1px solid #e5e7eb;padding-top:16px;margin-top:8px">
+        <label style="margin-bottom:10px;display:block">Réseaux sociaux <span style="font-weight:400;color:#6b7280">(optionnels)</span></label>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fab fa-facebook" style="color:#1877f2"></i> Facebook</label>
+            <input type="url" id="f_facebook" value="${escape(item.facebook||'')}" placeholder="https://facebook.com/...">
+          </div>
+          <div class="form-group">
+            <label><i class="fab fa-twitter" style="color:#1da1f2"></i> Twitter</label>
+            <input type="url" id="f_twitter" value="${escape(item.twitter||'')}" placeholder="https://twitter.com/...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fab fa-linkedin" style="color:#0077b5"></i> LinkedIn</label>
+          <input type="url" id="f_linkedin" value="${escape(item.linkedin||'')}" placeholder="https://linkedin.com/in/...">
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f_featured" ${item.featured?'checked':''}>
+        <span>⭐ Afficher en tant que Président (mis en vedette en haut de page)</span>
+      </label>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-${isEdit?'save':'plus'}"></i> ${isEdit?'Enregistrer':'Ajouter au bureau'}
+        </button>
+      </div>
+    </form>`;
+}
+
+function handleRoleOther(sel) {
+  document.getElementById('roleOtherGroup').style.display = sel.value === 'Autre' ? '' : 'none';
+}
+
+function saveMemberItem(e) {
+  e.preventDefault();
+  const id        = document.getElementById('itemId').value;
+  const roleVal   = document.getElementById('f_role').value;
+  const roleOther = document.getElementById('f_role_other')?.value.trim();
+  const role      = roleVal === 'Autre' && roleOther ? roleOther : roleVal;
+  const firstname = document.getElementById('f_firstname').value.trim();
+  const lastname  = document.getElementById('f_lastname').value.trim();
+  const item = {
+    id:          id ? parseInt(id) : genId(),
+    name:        [firstname, lastname].filter(Boolean).join(' '),
+    role,
+    filiere:     document.getElementById('f_filiere').value.trim(),
+    description: document.getElementById('f_desc').value.trim(),
+    order:       parseInt(document.getElementById('f_order').value) || 99,
+    facebook:    document.getElementById('f_facebook').value.trim(),
+    twitter:     document.getElementById('f_twitter').value.trim(),
+    linkedin:    document.getElementById('f_linkedin').value.trim(),
+    featured:    document.getElementById('f_featured').checked
+  };
+  let members = getData(KEYS.members, DEFAULT_MEMBERS);
+  // Un seul président à la fois
+  if (item.featured) members = members.map(m => ({ ...m, featured: false }));
+  if (id) {
+    members = members.map(m => m.id === parseInt(id) ? item : m);
+    adminToast('✓ Membre mis à jour avec succès', 'success');
+  } else {
+    members.push(item);
+    adminToast('✓ Membre ajouté au bureau', 'success');
+  }
+  saveData(KEYS.members, members);
+  closeModal();
+  renderBureauTable();
+  renderDashboard();
+}
+
+// ============================================================
+// MODAL — CLUBS
+// ============================================================
+function clubsForm(item = {}) {
+  const isEdit = !!item.id;
+  const colorPicker = [1,2,3,4,5,6,7,8].map(c => `
+    <div class="color-opt" data-val="${c}"
+         style="background:${CLUB_COLORS[c]};${(item.color||1)==c?'border:3px solid #111827;transform:scale(1.1)':''}"
+         onclick="selectColor(${c}, this)"></div>`).join('');
+  const iconPicker = CLUB_ICONS.map(ico => `
+    <div class="icon-opt ${item.icon===ico?'selected':''}" data-val="${ico}" onclick="selectIcon('${ico}',this)" title="${ico}">
+      <i class="${ico}"></i>
+    </div>`).join('');
+
+  return `
+    <form id="itemForm" onsubmit="saveClubItem(event)">
+      <input type="hidden" id="itemId" value="${item.id || ''}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom du club *</label>
+          <input type="text" id="f_name" value="${escape(item.name || '')}" placeholder="Club Numérique..." required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label>Responsable *</label>
+          <input type="text" id="f_responsible" value="${escape(item.responsible || '')}" placeholder="Prénom Nom" required maxlength="60">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="f_desc" rows="3" placeholder="Décrivez les objectifs et activités du club..." required maxlength="300">${item.description || ''}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Activités <span style="font-weight:400;color:#6b7280">(séparées par des virgules)</span></label>
+        <input type="text" id="f_activities" value="${escape(item.activities || '')}" placeholder="Hackathons, Coding sessions, Projets web" maxlength="150">
+        <div class="form-hint">Ex : Football, Basketball, Tournois</div>
+      </div>
+      <div class="form-group">
+        <label>Icône</label>
+        <input type="hidden" id="f_icon" value="${item.icon || 'fas fa-users'}">
+        <div class="icon-picker">${iconPicker}</div>
+      </div>
+      <div class="form-group">
+        <label>Couleur du club</label>
+        <div class="color-preview">${colorPicker}</div>
+        <input type="hidden" id="f_color" value="${item.color || 1}">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn-save">
+          <i class="fas fa-${isEdit ? 'save' : 'plus'}"></i> ${isEdit ? 'Enregistrer' : 'Créer le club'}
+        </button>
+      </div>
+    </form>`;
+}
+
+function saveClubItem(e) {
+  e.preventDefault();
+  const id   = document.getElementById('itemId').value;
+  const color = parseInt(document.getElementById('f_color').value) || 1;
+  const item  = {
+    id:          id ? parseInt(id) : genId(),
+    name:        document.getElementById('f_name').value.trim(),
+    responsible: document.getElementById('f_responsible').value.trim(),
+    description: document.getElementById('f_desc').value.trim(),
+    activities:  document.getElementById('f_activities').value.trim(),
+    icon:        document.getElementById('f_icon').value || 'fas fa-users',
+    color
+  };
+  let clubs = getData(KEYS.clubs, DEFAULT_CLUBS);
+  if (id) {
+    clubs = clubs.map(c => c.id === parseInt(id) ? item : c);
+    adminToast('✓ Club mis à jour avec succès', 'success');
+  } else {
+    clubs.push(item);
+    adminToast('✓ Club créé avec succès', 'success');
+  }
+  saveData(KEYS.clubs, clubs);
+  closeModal();
+  renderClubsTable();
+  renderDashboard();
+}
+
+function selectIcon(val, el) {
+  el.closest('.icon-picker').querySelectorAll('.icon-opt').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('f_icon').value = val;
+}
+
+// ============================================================
+// MODAL — OPEN / CLOSE
+// ============================================================
+function openModal(type, item = null) {
+  const backdrop  = document.getElementById('modalBackdrop');
+  const title     = document.getElementById('modalTitle');
+  const body      = document.getElementById('modalBody');
+  const isEdit    = !!item;
+
+  if (type === 'news') {
+    title.innerHTML = `<i class="fas fa-newspaper"></i> ${isEdit ? 'Modifier l\'actualité' : 'Nouvelle actualité'}`;
+    body.innerHTML  = newsForm(item || {});
+  } else if (type === 'clubs') {
+    title.innerHTML = `<i class="fas fa-users"></i> ${isEdit ? 'Modifier le club' : 'Nouveau club'}`;
+    body.innerHTML  = clubsForm(item || {});
+  } else if (type === 'bureau') {
+    title.innerHTML = `<i class="fas fa-user-tie"></i> ${isEdit ? 'Modifier le membre' : 'Nouveau membre du bureau'}`;
+    body.innerHTML  = bureauForm(item || {});
+  } else {
+    title.innerHTML = `<i class="fas fa-calendar-alt"></i> ${isEdit ? 'Modifier l\'événement' : 'Nouvel événement'}`;
+    body.innerHTML  = eventsForm(item || {});
+  }
+  backdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Focus sur le premier input
+  setTimeout(() => { const first = body.querySelector('input[type="text"]'); if (first) first.focus(); }, 100);
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalBackdrop')) return;
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Fermer avec Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeConfirm(); } });
+
+// ============================================================
+// MODIFIER UN ÉLÉMENT
+// ============================================================
+function editItem(type, id) {
+  const keyMap  = { news: KEYS.news, events: KEYS.events, clubs: KEYS.clubs, bureau: KEYS.members };
+  const defMap  = { news: DEFAULT_NEWS, events: DEFAULT_EVENTS, clubs: DEFAULT_CLUBS, bureau: DEFAULT_MEMBERS };
+  const data = getData(keyMap[type], defMap[type]);
+  const item = data.find(d => d.id === id);
+  if (item) openModal(type, item);
+}
+
+// ============================================================
+// SÉLECTION COULEUR
+// ============================================================
+function selectColor(val, el) {
+  el.closest('.color-preview').querySelectorAll('.color-opt').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('f_color').value = val;
+}
+
+// ============================================================
+// SUPPRESSION
+// ============================================================
+let _pendingDelete = null;
+
+function confirmDelete(type, id, title) {
+  _pendingDelete = { type, id };
+  document.getElementById('confirmMsg').textContent = `Voulez-vous supprimer "${title}" ? Cette action est irréversible.`;
+  document.getElementById('confirmBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeConfirm() {
+  document.getElementById('confirmBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+  _pendingDelete = null;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('confirmBtn').addEventListener('click', () => {
+    if (!_pendingDelete) return;
+    const { type, id } = _pendingDelete;
+    const keyMap  = { news: KEYS.news, events: KEYS.events, clubs: KEYS.clubs, bureau: KEYS.members };
+    const defMap  = { news: DEFAULT_NEWS, events: DEFAULT_EVENTS, clubs: DEFAULT_CLUBS, bureau: DEFAULT_MEMBERS };
+    const key      = keyMap[type]  || KEYS.news;
+    const defaults = defMap[type]  || DEFAULT_NEWS;
+    const data     = getData(key, defaults).filter(d => d.id !== id);
+    saveData(key, data);
+    closeConfirm();
+    if (type === 'news')   renderNewsTable();
+    if (type === 'events') renderEventsTable();
+    if (type === 'clubs')  renderClubsTable();
+    if (type === 'bureau') renderBureauTable();
+    renderDashboard();
+    adminToast('Élément supprimé.', 'error');
+  });
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function adminToast(msg, type = '') {
+  const el = document.getElementById('adminToast');
+  el.textContent = msg;
+  el.className = 'admin-toast show' + (type ? ' ' + type : '');
+  setTimeout(() => { el.className = 'admin-toast'; }, 3500);
+}
+
+// ============================================================
+// VÉRIFICATION SESSION & DÉMARRAGE
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem(KEYS.session) === 'true') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('adminApp').style.display = 'flex';
+    initApp();
+  }
+  // Fermer sidebar si clic extérieur sur mobile
+  document.addEventListener('click', e => {
+    if (window.innerWidth <= 900) {
+      const sb = document.getElementById('adminSidebar');
+      const toggle = document.querySelector('.sidebar-toggle');
+      if (sb && !sb.contains(e.target) && toggle && !toggle.contains(e.target)) {
+        sb.classList.remove('open');
+      }
+    }
+  });
+});

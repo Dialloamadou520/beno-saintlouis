@@ -1,0 +1,499 @@
+/* ============================================================
+   BENO_SL Saint-Louis — Scripts principaux
+   ============================================================ */
+
+// ============================================================
+// DONNÉES PAR DÉFAUT (utilisées si localStorage est vide)
+// ============================================================
+const DEFAULT_NEWS = [
+  {
+    id: 1, color: 1, category: 'annonce', date: '2025-04-10',
+    title: 'Réunion générale des étudiants — Convocation officielle',
+    excerpt: 'Le bureau des étudiants vous convie à une réunion générale pour discuter des projets du semestre.',
+    content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 dans l\'amphithéâtre A. Ordre du jour : présentation des activités du semestre, élection des délégués de promotion, questions diverses.\n\nLa présence de tous les étudiants est fortement recommandée.'
+  },
+  {
+    id: 2, color: 2, category: 'opportunite', date: '2025-04-05',
+    title: 'Appel à candidatures — Clubs étudiants 2025',
+    excerpt: 'Les inscriptions pour rejoindre les clubs étudiants sont désormais ouvertes. Ne manquez pas cette chance !',
+    content: 'Les inscriptions pour rejoindre les clubs étudiants de l\'Espace Numérique Ouvert de Saint-Louis sont désormais ouvertes. Que tu sois passionné de numérique, de débat, de sport, de culture ou de leadership, un club est fait pour toi !\n\nRemplis le formulaire en ligne ou dépose ton dossier au bureau des étudiants avant le 20 avril 2025.'
+  },
+  {
+    id: 3, color: 3, category: 'formation', date: '2025-04-01',
+    title: 'Atelier de développement personnel et leadership',
+    excerpt: 'Un atelier de développement personnel et de leadership est organisé pour les étudiants volontaires.',
+    content: 'Un atelier interactif sur le leadership, la communication et le développement personnel est organisé pour les étudiants volontaires. Animé par des formateurs expérimentés, cet atelier vous donnera des outils concrets pour votre vie professionnelle.\n\nDate : 30 Avril 2025 — 15h00 à 18h00. Places limitées à 30 participants.'
+  },
+  {
+    id: 4, color: 4, category: 'info', date: '2025-03-28',
+    title: 'Calendrier des examens du 2ème semestre',
+    excerpt: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible.',
+    content: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible. Consultez les dates et salles d\'examen pour votre filière sur le tableau d\'affichage ou auprès du bureau des étudiants.'
+  },
+  {
+    id: 5, color: 5, category: 'annonce', date: '2025-03-25',
+    title: 'Résultats de la Journée d\'intégration 2025',
+    excerpt: 'La journée d\'intégration des nouveaux étudiants a été un franc succès !',
+    content: 'La journée d\'intégration des nouveaux étudiants a été un franc succès ! Plus de 200 étudiants y ont participé. Retrouvez les photos et vidéos de l\'événement dans la galerie du site.'
+  },
+  {
+    id: 6, color: 6, category: 'opportunite', date: '2025-03-20',
+    title: 'Bourse de mobilité — Université Numérique CHK',
+    excerpt: 'L\'Université Numérique Cheikh Hamidou Kane propose des bourses de mobilité pour les étudiants méritants.',
+    content: 'L\'Université Numérique Cheikh Hamidou Kane propose des bourses de mobilité pour les étudiants méritants souhaitant suivre des formations en ligne certifiantes. Renseignez-vous auprès du bureau des étudiants.'
+  }
+];
+
+const DEFAULT_EVENTS = [
+  {
+    id: 1, color: 1, featured: true,
+    title: 'Journée d\'intégration 2025', type: 'Intégration',
+    day: '15', month: 'AVR', year: '2025',
+    time: '9h00 — 17h00', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants',
+    description: 'Grande journée d\'accueil et d\'intégration des nouveaux étudiants. Au programme : présentation du campus, activités de team-building, concert et repas convivial. Une journée inoubliable pour bien commencer l\'année !'
+  },
+  {
+    id: 2, color: 2, featured: false,
+    title: 'Tournoi inter-filières de football', type: 'Sportif',
+    day: '22', month: 'AVR', year: '2025',
+    time: '14h00 — 18h00', location: 'Terrain sportif ENO', audience: '',
+    description: 'Compétition sportive amicale entre les différentes filières. Inscrivez votre équipe avant le 18 avril !'
+  },
+  {
+    id: 3, color: 3, featured: false,
+    title: 'Débattons — Édition Printemps', type: 'Débat',
+    day: '30', month: 'AVR', year: '2025',
+    time: '15h00 — 18h00', location: 'Amphithéâtre A', audience: '',
+    description: 'Concours de débat sur des thématiques d\'actualité. Prix pour les 3 meilleurs orateurs.'
+  },
+  {
+    id: 4, color: 4, featured: false,
+    title: 'Atelier CV & Recherche d\'emploi', type: 'Formation',
+    day: '10', month: 'MAI', year: '2025',
+    time: '9h00 — 12h00', location: 'Salle informatique', audience: '',
+    description: 'Atelier pratique sur la rédaction de CV et la préparation aux entretiens professionnels.'
+  },
+  {
+    id: 5, color: 5, featured: false,
+    title: 'Soirée culturelle des nations', type: 'Culturel',
+    day: '20', month: 'MAI', year: '2025',
+    time: '18h00 — 22h00', location: 'Cour de l\'ENO', audience: '',
+    description: 'Célébration de la diversité culturelle avec danses, chants, expositions gastronomiques et artistiques.'
+  },
+  {
+    id: 6, color: 6, featured: false,
+    title: 'Conférence sur l\'entrepreneuriat jeune', type: 'Conférence',
+    day: '05', month: 'JUN', year: '2025',
+    time: '10h00 — 13h00', location: 'Grand amphithéâtre', audience: '',
+    description: 'Des entrepreneurs à succès partagent leurs expériences et conseils avec les étudiants.'
+  }
+];
+
+const DEFAULT_MEMBERS = [
+  { id: 1, name: '[Nom du Président]',     role: 'Président',                filiere: '[Filière — Niveau]', description: 'Assure la coordination générale des activités, représente les étudiants auprès des instances concernées et veille à la bonne marche du bureau.', facebook: '#', twitter: '#', linkedin: '#', featured: true,  order: 1 },
+  { id: 2, name: '[Nom du VP]',            role: 'Vice-Président',           filiere: '[Filière]',          description: 'Seconde le président et le remplace en cas d\'absence. Supervise les commissions.',                                                              facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 2 },
+  { id: 3, name: '[Nom du SG]',            role: 'Secrétaire Général',       filiere: '[Filière]',          description: 'Gère la documentation, les archives et les procès-verbaux des réunions du bureau.',                                                              facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 3 },
+  { id: 4, name: '[Nom du Trésorier]',     role: 'Trésorier',                filiere: '[Filière]',          description: 'Gère les finances du bureau, suit le budget et assure la transparence financière.',                                                               facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 4 },
+  { id: 5, name: '[Nom du Chargé Com.]',   role: 'Chargé de Communication',  filiere: '[Filière]',          description: 'Gère les réseaux sociaux, la communication interne et externe du bureau.',                                                                        facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 5 },
+  { id: 6, name: '[Nom du Responsable]',   role: 'Resp. Clubs & Associations',filiere: '[Filière]',         description: 'Coordonne les clubs étudiants et assure le lien entre eux et le bureau exécutif.',                                                               facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 6 },
+  { id: 7, name: '[Nom du Responsable]',   role: 'Resp. Événements',         filiere: '[Filière]',          description: 'Planifie et organise tous les événements officiels du bureau des étudiants.',                                                                     facebook: '',  twitter: '',  linkedin: '',  featured: false, order: 7 }
+];
+
+const ROLE_BADGE = {
+  'Président':                 'president-badge',
+  'Vice-Président':            'vp-badge',
+  'Secrétaire Général':        'sg-badge',
+  'Trésorier':                 'tres-badge',
+};
+
+function getRoleBadge(role) {
+  return ROLE_BADGE[role] || 'com-badge';
+}
+
+const DEFAULT_CLUBS = [
+  { id: 1, color: 1, icon: 'fas fa-laptop-code',  name: 'Club Numérique',    responsible: '[Nom]', description: 'Explorer le monde du numérique à travers des ateliers de programmation, hackathons, et projets innovants. Idéal pour les passionnés de technologie.', activities: 'Hackathons,Coding sessions,Projets web' },
+  { id: 2, color: 2, icon: 'fas fa-comments',      name: 'Club Débat',        responsible: '[Nom]', description: 'Développez vos capacités oratoires, d\'argumentation et de pensée critique à travers des joutes verbales sur des sujets d\'actualité.', activities: 'Débats,Conférences,Compétitions' },
+  { id: 3, color: 3, icon: 'fas fa-futbol',         name: 'Club Sport',        responsible: '[Nom]', description: 'Pratiquez et compétitez dans différentes disciplines sportives : football, basketball, volleyball, athlétisme et bien plus encore.', activities: 'Football,Basketball,Tournois' },
+  { id: 4, color: 4, icon: 'fas fa-palette',        name: 'Club Culturel',     responsible: '[Nom]', description: 'Célébrez et valorisez la richesse culturelle à travers l\'art, la musique, la danse, le théâtre et les expositions artistiques.', activities: 'Art,Théâtre,Musique' },
+  { id: 5, color: 5, icon: 'fas fa-lightbulb',      name: 'Club Leadership',   responsible: '[Nom]', description: 'Développez vos compétences de leadership, de management et d\'entrepreneuriat pour préparer votre future carrière professionnelle.', activities: 'Leadership,Entrepreneuriat,Coaching' },
+  { id: 6, color: 6, icon: 'fas fa-flask',          name: 'Club Sciences',     responsible: '[Nom]', description: 'Explorez les sciences à travers des expériences, des projets de recherche, des expositions scientifiques et des concours académiques.', activities: 'Expériences,Recherche,Expositions' },
+  { id: 7, color: 7, icon: 'fas fa-camera',         name: 'Club Média',        responsible: '[Nom]', description: 'Créez du contenu multimédia de qualité : reportages, podcasts, vidéos et articles pour documenter la vie estudiantine du BENO_SL.', activities: 'Photographie,Vidéo,Podcasts' },
+  { id: 8, color: 8, icon: 'fas fa-music',          name: 'Club Arts & Lettres', responsible: '[Nom]', description: 'Exprimez votre créativité à travers la littérature, la poésie, la musique et les arts plastiques dans un environnement stimulant.', activities: 'Poésie,Littérature,Musique' }
+];
+
+// Gradients pour les clubs (couleurs 1–8)
+const CLUB_COLORS = [
+  '', // index 0 vide
+  'linear-gradient(135deg,#1e3a8a,#3b82f6)',
+  'linear-gradient(135deg,#7c2d12,#f97316)',
+  'linear-gradient(135deg,#14532d,#22c55e)',
+  'linear-gradient(135deg,#831843,#ec4899)',
+  'linear-gradient(135deg,#451a03,#f59e0b)',
+  'linear-gradient(135deg,#312e81,#6366f1)',
+  'linear-gradient(135deg,#0c4a6e,#0ea5e9)',
+  'linear-gradient(135deg,#3b0764,#a855f7)'
+];
+
+const CAT_LABELS = { annonce: 'Annonce', formation: 'Formation', opportunite: 'Opportunité', info: 'Info académique' };
+
+// ============================================================
+// HELPERS DONNÉES (localStorage)
+// ============================================================
+function getData(key, defaults) {
+  try {
+    const s = localStorage.getItem(key);
+    return s ? JSON.parse(s) : defaults;
+  } catch { return defaults; }
+}
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// ============================================================
+// RENDU DYNAMIQUE
+// ============================================================
+function renderHomeNews() {
+  const el = document.getElementById('homeNewsGrid');
+  if (!el) return;
+  const news = getData('benosl_news', DEFAULT_NEWS).slice(0, 3);
+  el.innerHTML = news.map(n => `
+    <div class="card news-card">
+      <div class="card-img news-img-${n.color}"></div>
+      <div class="card-body">
+        <span class="card-tag">${CAT_LABELS[n.category] || n.category}</span>
+        <h3>${n.title}</h3>
+        <p>${n.excerpt}</p>
+        <div class="card-footer">
+          <span><i class="fas fa-calendar"></i> ${fmtDate(n.date)}</span>
+          <button class="btn-link" onclick="showPage('actualites')">Lire plus <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderHomeEvents() {
+  const el = document.getElementById('homeEventsList');
+  if (!el) return;
+  const events = getData('benosl_events', DEFAULT_EVENTS).slice(0, 3);
+  el.innerHTML = events.map(ev => `
+    <div class="event-item">
+      <div class="event-date-box"><span class="event-day">${ev.day}</span><span class="event-month">${ev.month}</span></div>
+      <div class="event-info">
+        <h3>${ev.title}</h3>
+        <div class="event-meta"><i class="fas fa-clock"></i> ${ev.time} &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
+        <p>${ev.description}</p>
+      </div>
+      <button class="btn btn-sm" onclick="showPage('evenements')">S'inscrire</button>
+    </div>`).join('');
+}
+
+function renderAllNews() {
+  const el = document.getElementById('newsGrid');
+  if (!el) return;
+  const news = getData('benosl_news', DEFAULT_NEWS);
+  if (news.length === 0) {
+    el.innerHTML = '<p style="text-align:center;color:#6b7280;padding:40px 0;">Aucune actualité pour le moment.</p>';
+    return;
+  }
+  el.innerHTML = news.map(n => `
+    <article class="news-article" data-category="${n.category}">
+      <div class="article-img news-img-${n.color}"></div>
+      <div class="article-body">
+        <div class="article-meta">
+          <span class="article-tag ${n.category}">${CAT_LABELS[n.category] || n.category}</span>
+          <span class="article-date"><i class="fas fa-calendar"></i> ${fmtDate(n.date)}</span>
+        </div>
+        <h2>${n.title}</h2>
+        <p>${n.content.replace(/\n/g, '<br>')}</p>
+        <button class="btn btn-sm">Lire l'article complet</button>
+      </div>
+    </article>`).join('');
+}
+
+function renderBureau() {
+  const members  = getData('benosl_members', DEFAULT_MEMBERS).sort((a,b) => (a.order||99) - (b.order||99));
+  const president = members.find(m => m.featured);
+  const others    = members.filter(m => !m.featured);
+
+  const presEl = document.getElementById('presidentFeatured');
+  if (presEl) {
+    if (president) {
+      const socials = [
+        president.facebook ? `<a href="${president.facebook}" target="_blank"><i class="fab fa-facebook"></i></a>` : '',
+        president.twitter  ? `<a href="${president.twitter}"  target="_blank"><i class="fab fa-twitter"></i></a>`  : '',
+        president.linkedin ? `<a href="${president.linkedin}" target="_blank"><i class="fab fa-linkedin"></i></a>` : ''
+      ].join('');
+      presEl.innerHTML = `
+        <div class="president-featured">
+          <div class="member-photo-large"><i class="fas fa-user"></i></div>
+          <div class="president-details">
+            <span class="role-badge ${getRoleBadge(president.role)}">${president.role}</span>
+            <h2>${president.name}</h2>
+            <p class="member-filiere"><i class="fas fa-graduation-cap"></i> ${president.filiere}</p>
+            <p>${president.description}</p>
+            ${socials ? `<div class="member-socials">${socials}</div>` : ''}
+          </div>
+        </div>`;
+    } else {
+      presEl.innerHTML = '';
+    }
+  }
+
+  const gridEl = document.getElementById('teamGrid');
+  if (gridEl) {
+    gridEl.innerHTML = others.map(m => `
+      <div class="team-card">
+        <div class="member-photo"><i class="fas fa-user"></i></div>
+        <span class="role-badge ${getRoleBadge(m.role)}">${m.role}</span>
+        <h3>${m.name}</h3>
+        <p class="member-filiere"><i class="fas fa-graduation-cap"></i> ${m.filiere}</p>
+        <p>${m.description}</p>
+      </div>`).join('');
+  }
+}
+
+function renderClubs() {
+  const grid  = document.getElementById('clubsGrid');
+  const chips = document.getElementById('homeClubsChips');
+  const title = document.getElementById('clubsPageTitle');
+  const clubs = getData('benosl_clubs', DEFAULT_CLUBS);
+
+  if (title) title.textContent = `Nos ${clubs.length} club${clubs.length > 1 ? 's' : ''} étudiant${clubs.length > 1 ? 's' : ''}`;
+
+  if (chips) {
+    chips.innerHTML = clubs.map(c => `
+      <div class="club-chip" onclick="showPage('clubs')">
+        <i class="${c.icon}"></i> ${c.name}
+      </div>`).join('');
+  }
+
+  if (!grid) return;
+  if (clubs.length === 0) {
+    grid.innerHTML = '<p style="text-align:center;color:#6b7280;padding:40px 0;grid-column:1/-1">Aucun club pour le moment.</p>';
+    return;
+  }
+  grid.innerHTML = clubs.map(c => {
+    const bg = CLUB_COLORS[c.color] || CLUB_COLORS[1];
+    const acts = c.activities ? c.activities.split(',').map(a => `<span>${a.trim()}</span>`).join('') : '';
+    return `
+      <div class="club-card">
+        <div class="club-header" style="background:${bg}">
+          <i class="${c.icon}"></i>
+        </div>
+        <div class="club-body">
+          <h3>${c.name}</h3>
+          <p class="club-resp"><i class="fas fa-user-circle"></i> Responsable : ${c.responsible}</p>
+          <p>${c.description}</p>
+          <div class="club-activities">${acts}</div>
+          <button class="btn btn-primary btn-full" onclick="showPage('formulaires')">
+            <i class="fas fa-plus"></i> Rejoindre le club
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderAllEvents() {
+  const el = document.getElementById('eventsPageGrid');
+  if (!el) return;
+  const events = getData('benosl_events', DEFAULT_EVENTS);
+  if (events.length === 0) {
+    el.innerHTML = '<p style="text-align:center;color:#6b7280;padding:40px 0;">Aucun événement pour le moment.</p>';
+    return;
+  }
+  el.innerHTML = events.map(ev => `
+    <div class="event-card ${ev.featured ? 'featured-event' : ''}">
+      <div class="event-card-header event-color-${ev.color}">
+        <div class="event-card-date"><span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span></div>
+        <span class="event-type-badge">${ev.type}</span>
+      </div>
+      <div class="event-card-body">
+        ${ev.featured ? `<h2>${ev.title}</h2>` : `<h3>${ev.title}</h3>`}
+        <div class="event-details">
+          <div><i class="fas fa-clock"></i> ${ev.time}</div>
+          <div><i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
+          ${ev.audience ? `<div><i class="fas fa-users"></i> ${ev.audience}</div>` : ''}
+        </div>
+        <p>${ev.description}</p>
+        ${ev.featured
+          ? `<div class="event-actions">
+               <button class="btn btn-primary" onclick="showPage('formulaires')"><i class="fas fa-user-plus"></i> S'inscrire</button>
+               <button class="btn btn-outline"><i class="fas fa-share-alt"></i> Partager</button>
+             </div>`
+          : `<button class="btn btn-primary btn-full" onclick="showPage('formulaires')">S'inscrire</button>`
+        }
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// NAVIGATION SPA
+// ============================================================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + pageId);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.nav-menu a[data-page]').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === pageId);
+  });
+  document.getElementById('navMenu').classList.remove('open');
+
+  if (pageId === 'accueil')    setTimeout(animateStats, 300);
+  if (pageId === 'actualites') renderAllNews();
+  if (pageId === 'evenements') renderAllEvents();
+  if (pageId === 'clubs')      renderClubs();
+  if (pageId === 'bureau')     renderBureau();
+
+  return false;
+}
+
+// ---- Menu mobile ----
+document.getElementById('navToggle').addEventListener('click', () => {
+  document.getElementById('navMenu').classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  const navbar = document.querySelector('.navbar');
+  if (!navbar.contains(e.target)) document.getElementById('navMenu').classList.remove('open');
+});
+
+// ---- Navbar scroll shadow ----
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ============================================================
+// COMPTEUR ANIMÉ (Stats)
+// ============================================================
+function animateStats() {
+  document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    const start = performance.now();
+    function update(now) {
+      const p = Math.min((now - start) / 1800, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.floor(eased * target).toLocaleString('fr-FR');
+      if (p < 1) requestAnimationFrame(update);
+      else el.textContent = target.toLocaleString('fr-FR') + (target < 1000 ? '+' : '');
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ============================================================
+// FILTRE ACTUALITÉS
+// ============================================================
+function filterNews(category, btn) {
+  document.querySelectorAll('.filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#newsGrid .news-article').forEach(article => {
+    article.style.display = (category === 'all' || article.dataset.category === category) ? '' : 'none';
+  });
+}
+
+// ============================================================
+// FAQ ACCORDION
+// ============================================================
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  document.querySelectorAll('.faq-question.open').forEach(q => {
+    q.classList.remove('open');
+    q.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) { btn.classList.add('open'); answer.classList.add('open'); }
+}
+
+// ============================================================
+// ONGLETS FORMULAIRES
+// ============================================================
+function showForm(formId, tab) {
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.form-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(formId).classList.add('active');
+  tab.classList.add('active');
+}
+
+// ============================================================
+// GALERIE / LIGHTBOX
+// ============================================================
+function openLightbox(item) {
+  const caption = item.querySelector('.gallery-overlay span')?.textContent || '';
+  document.getElementById('lightboxCaption').textContent = caption;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+// ============================================================
+// FORMULAIRES (démo)
+// ============================================================
+function submitForm(e, type) {
+  e.preventDefault();
+  showToast(`✓ ${type} soumis avec succès ! Nous vous contacterons bientôt.`);
+  e.target.reset();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(message, duration = 4000) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), duration);
+}
+
+// ============================================================
+// ANIMATIONS D'ENTRÉE
+// ============================================================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+function initAnimations() {
+  document.querySelectorAll(
+    '.card, .team-card, .club-card, .event-card, .event-item, .service-card, .mvv-card, .value-card, .commission-card, .news-article'
+  ).forEach((el, i) => {
+    if (el.style.opacity === '1') return; // déjà animé
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = `opacity 0.5s ease ${i * 0.04}s, transform 0.5s ease ${i * 0.04}s`;
+    observer.observe(el);
+  });
+}
+
+// ============================================================
+// INITIALISATION
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  showPage('accueil');
+  renderHomeNews();
+  renderHomeEvents();
+  renderClubs();
+  renderBureau();
+  animateStats();
+
+  // Ré-animer après rendu dynamique
+  setTimeout(initAnimations, 100);
+
+  document.querySelectorAll('a[href="#"]').forEach(a => {
+    if (!a.hasAttribute('onclick')) a.addEventListener('click', e => e.preventDefault());
+  });
+
+  console.log('🎓 BENO_SL — Site chargé avec succès !');
+});

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration — BENO_SL</title>
+  <link rel="stylesheet" href="admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ===== ÉCRAN DE CONNEXION ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <img src="logo.jpeg" alt="BENO_SL" class="login-logo" onerror="this.style.display='none'" />
+      <div class="login-badge"><i class="fas fa-graduation-cap"></i></div>
+      <h1>Espace Administration</h1>
+      <p>Connectez-vous pour gérer le contenu du site BENO_SL</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label>Mot de passe</label>
+          <div class="pwd-wrap">
+            <input type="password" id="pwdInput" placeholder="Entrez le mot de passe" autocomplete="current-password" required />
+            <button type="button" class="pwd-toggle" onclick="togglePwd()">
+              <i class="fas fa-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+          <div class="login-error" id="loginError"><i class="fas fa-exclamation-circle"></i> Mot de passe incorrect.</div>
+        </div>
+        <button type="submit" class="btn-login"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+      </form>
+      <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Retour au site</a>
+    </div>
+  </div>
+
+  <!-- ===== APPLICATION ADMIN ===== -->
+  <div class="admin-app" id="adminApp">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-logo-wrap">
+        <img src="logo.jpeg" alt="BENO_SL" class="sidebar-logo" onerror="this.style.display='none'" />
+        <div class="sidebar-brand">
+          <span class="brand-name">BENO_SL</span>
+          <span class="brand-sub">Administration</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-group-label">Général</span>
+        <a href="#" class="nav-item active" data-section="dashboard" onclick="showSection('dashboard', this)">
+          <i class="fas fa-chart-bar"></i>
+          <span>Tableau de bord</span>
+        </a>
+
+        <span class="nav-group-label">Contenu</span>
+        <a href="#" class="nav-item" data-section="news" onclick="showSection('news', this)">
+          <i class="fas fa-newspaper"></i>
+          <span>Actualités</span>
+          <span class="nav-count" id="navNewsCount">0</span>
+        </a>
+        <a href="#" class="nav-item" data-section="events" onclick="showSection('events', this)">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Événements</span>
+          <span class="nav-count" id="navEventsCount">0</span>
+        </a>
+        <a href="#" class="nav-item" data-section="clubs" onclick="showSection('clubs', this)">
+          <i class="fas fa-users"></i>
+          <span>Clubs</span>
+          <span class="nav-count" id="navClubsCount">0</span>
+        </a>
+        <a href="#" class="nav-item" data-section="bureau" onclick="showSection('bureau', this)">
+          <i class="fas fa-user-tie"></i>
+          <span>Le Bureau</span>
+          <span class="nav-count" id="navBureauCount">0</span>
+        </a>
+
+        <span class="nav-group-label">Accès</span>
+        <a href="index.html" class="nav-item" target="_blank">
+          <i class="fas fa-external-link-alt"></i>
+          <span>Voir le site</span>
+        </a>
+        <a href="#" class="nav-item nav-logout" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Déconnexion</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Contenu principal -->
+    <div class="admin-main" id="adminMain">
+
+      <!-- Header -->
+      <header class="admin-header">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" title="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h2 class="header-title" id="headerTitle">Tableau de bord</h2>
+        <div class="header-right">
+          <span class="header-user"><i class="fas fa-user-shield"></i> Administrateur</span>
+        </div>
+      </header>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="admin-section active" id="section-dashboard">
+        <div class="dash-stats">
+          <div class="stat-card blue" onclick="showSection('news')">
+            <div class="stat-icon"><i class="fas fa-newspaper"></i></div>
+            <div class="stat-info">
+              <span class="stat-num" id="dashNewsCount">0</span>
+              <span class="stat-lbl">Actualités publiées</span>
+            </div>
+            <i class="fas fa-arrow-right stat-arrow"></i>
+          </div>
+          <div class="stat-card green" onclick="showSection('events')">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-info">
+              <span class="stat-num" id="dashEventsCount">0</span>
+              <span class="stat-lbl">Événements programmés</span>
+            </div>
+            <i class="fas fa-arrow-right stat-arrow"></i>
+          </div>
+          <div class="stat-card purple" onclick="showSection('clubs')">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <span class="stat-num" id="dashClubsCount">0</span>
+              <span class="stat-lbl">Clubs actifs</span>
+            </div>
+            <i class="fas fa-arrow-right stat-arrow"></i>
+          </div>
+          <div class="stat-card gold" onclick="showSection('bureau')">
+            <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+            <div class="stat-info">
+              <span class="stat-num" id="dashBureauCount">0</span>
+              <span class="stat-lbl">Membres du bureau</span>
+            </div>
+            <i class="fas fa-arrow-right stat-arrow"></i>
+          </div>
+        </div>
+
+        <div class="dash-panels">
+          <div class="dash-panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-newspaper"></i> Dernières actualités</h3>
+              <button class="btn-add-sm" onclick="showSection('news');openModal('news')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div class="panel-list" id="dashNewsList"></div>
+          </div>
+          <div class="dash-panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-calendar-alt"></i> Prochains événements</h3>
+              <button class="btn-add-sm" onclick="showSection('events');openModal('events')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div class="panel-list" id="dashEventsList"></div>
+          </div>
+          <div class="dash-panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-users"></i> Clubs étudiants</h3>
+              <button class="btn-add-sm" onclick="showSection('clubs');openModal('clubs')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div class="panel-list" id="dashClubsList"></div>
+          </div>
+          <div class="dash-panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-user-tie"></i> Membres du bureau</h3>
+              <button class="btn-add-sm" onclick="showSection('bureau');openModal('bureau')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div class="panel-list" id="dashBureauList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ACTUALITÉS ===== -->
+      <section class="admin-section" id="section-news">
+        <div class="section-bar">
+          <div>
+            <h2><i class="fas fa-newspaper"></i> Gestion des Actualités</h2>
+            <p>Créez, modifiez et supprimez les annonces publiées sur le site.</p>
+          </div>
+          <button class="btn-add" onclick="openModal('news')">
+            <i class="fas fa-plus"></i> Nouvelle actualité
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="newsSearch" placeholder="Rechercher une actualité..." oninput="searchTable('news', this.value)" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th>Titre</th>
+                  <th>Catégorie</th>
+                  <th>Date</th>
+                  <th style="width:120px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="newsTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="newsEmpty" style="display:none">
+              <i class="fas fa-newspaper"></i>
+              <p>Aucune actualité. Cliquez sur "Nouvelle actualité" pour commencer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ÉVÉNEMENTS ===== -->
+      <section class="admin-section" id="section-events">
+        <div class="section-bar">
+          <div>
+            <h2><i class="fas fa-calendar-alt"></i> Gestion des Événements</h2>
+            <p>Planifiez et gérez toutes les activités et événements du bureau.</p>
+          </div>
+          <button class="btn-add" onclick="openModal('events')">
+            <i class="fas fa-plus"></i> Nouvel événement
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="eventsSearch" placeholder="Rechercher un événement..." oninput="searchTable('events', this.value)" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th>Titre</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>Lieu</th>
+                  <th style="width:120px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="eventsEmpty" style="display:none">
+              <i class="fas fa-calendar-alt"></i>
+              <p>Aucun événement. Cliquez sur "Nouvel événement" pour commencer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CLUBS ===== -->
+      <section class="admin-section" id="section-clubs">
+        <div class="section-bar">
+          <div>
+            <h2><i class="fas fa-users"></i> Gestion des Clubs</h2>
+            <p>Créez, modifiez et supprimez les clubs étudiants affichés sur le site.</p>
+          </div>
+          <button class="btn-add" onclick="openModal('clubs')">
+            <i class="fas fa-plus"></i> Nouveau club
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="clubsSearch" placeholder="Rechercher un club..." oninput="searchTable('clubs', this.value)" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th style="width:50px">Couleur</th>
+                  <th>Nom du club</th>
+                  <th>Responsable</th>
+                  <th>Activités</th>
+                  <th style="width:120px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clubsTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="clubsEmpty" style="display:none">
+              <i class="fas fa-users"></i>
+              <p>Aucun club. Cliquez sur "Nouveau club" pour commencer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== BUREAU ===== -->
+      <section class="admin-section" id="section-bureau">
+        <div class="section-bar">
+          <div>
+            <h2><i class="fas fa-user-tie"></i> Le Bureau Exécutif</h2>
+            <p>Gérez les membres du bureau affichés sur la page "Le Bureau" du site.</p>
+          </div>
+          <button class="btn-add" onclick="openModal('bureau')">
+            <i class="fas fa-plus"></i> Nouveau membre
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="bureauSearch" placeholder="Rechercher un membre..." oninput="searchTable('bureau', this.value)" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th>Nom complet</th>
+                  <th>Poste</th>
+                  <th>Filière</th>
+                  <th style="width:90px">Président</th>
+                  <th style="width:120px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bureauTableBody"></tbody>
+            </table>
+            <div class="table-empty" id="bureauEmpty" style="display:none">
+              <i class="fas fa-user-tie"></i>
+              <p>Aucun membre. Cliquez sur "Nouveau membre" pour commencer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /admin-main -->
+  </div><!-- /admin-app -->
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-head">
+        <h3 id="modalTitle">Formulaire</h3>
+        <button class="modal-close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== DIALOGUE DE CONFIRMATION ===== -->
+  <div class="confirm-backdrop" id="confirmBackdrop">
+    <div class="confirm-box">
+      <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <h3>Confirmer la suppression</h3>
+      <p id="confirmMsg">Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" onclick="closeConfirm()">Annuler</button>
+        <button class="btn-delete" id="confirmBtn">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="admin-toast" id="adminToast"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

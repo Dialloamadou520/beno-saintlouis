@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BENO_SL — Bureau des Étudiants de l'Espace Numérique Ouvert</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a class="nav-logo" href="#" onclick="showPage('accueil')">
+        <img src="logo.jpeg" alt="BENO_SL" class="logo-img" />
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#" onclick="showPage('accueil')" data-page="accueil">Accueil</a></li>
+        <li><a href="#" onclick="showPage('apropos')" data-page="apropos">À propos</a></li>
+        <li><a href="#" onclick="showPage('bureau')" data-page="bureau">Le Bureau</a></li>
+        <li><a href="#" onclick="showPage('actualites')" data-page="actualites">Actualités</a></li>
+        <li><a href="#" onclick="showPage('evenements')" data-page="evenements">Événements</a></li>
+        <li><a href="#" onclick="showPage('clubs')" data-page="clubs">Clubs</a></li>
+        <li><a href="#" onclick="showPage('galerie')" data-page="galerie">Galerie</a></li>
+        <li><a href="#" onclick="showPage('services')" data-page="services">Services</a></li>
+        <li><a href="#" onclick="showPage('contact')" class="nav-cta" data-page="contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== PAGE : ACCUEIL ===== -->
+  <section class="page active" id="page-accueil">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fas fa-star"></i> Officiel 2025–2026</span>
+        <h1 class="hero-title">Bureau des Étudiants<br/><span>de l'Espace Numérique Ouvert de Saint-Louis</span></h1>
+        <p class="hero-subtitle">Informer, rassembler et représenter les étudiants. Ensemble, construisons une expérience universitaire riche et épanouissante.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showPage('actualites')"><i class="fas fa-newspaper"></i> Voir les actualités</button>
+          <button class="btn btn-secondary" onclick="showPage('evenements')"><i class="fas fa-calendar-alt"></i> Découvrir les événements</button>
+          <button class="btn btn-outline" onclick="showPage('clubs')"><i class="fas fa-users"></i> Rejoindre un club</button>
+        </div>
+      </div>
+      <div class="hero-scroll-hint"><i class="fas fa-chevron-down"></i></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stats-container">
+        <div class="stat-item">
+          <span class="stat-number" data-target="1200">0</span>
+          <span class="stat-label">Étudiants représentés</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="48">0</span>
+          <span class="stat-label">Activités organisées</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="8">0</span>
+          <span class="stat-label">Clubs actifs</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="24">0</span>
+          <span class="stat-label">Événements réalisés</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message du Président -->
+    <div class="president-msg section">
+      <div class="container">
+        <div class="president-card">
+          <div class="president-photo">
+            <div class="photo-placeholder"><i class="fas fa-user-tie"></i></div>
+          </div>
+          <div class="president-content">
+            <span class="tag">Message du Président</span>
+            <h2>Un bureau au service des étudiants</h2>
+            <p>« Chers étudiants de l'Espace Numérique Ouvert de Saint-Louis, notre bureau est votre bureau. Nous travaillons chaque jour pour améliorer votre cadre de vie académique, promouvoir vos talents et créer des opportunités qui valorisent votre parcours. Ensemble, nous ferons de cette année une année mémorable. »</p>
+            <p class="president-name"><strong>Le Président du BENO_SL</strong> — Bureau des Étudiants de l'ENO de Saint-Louis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dernières actualités -->
+    <div class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Dernières publications</span>
+          <h2>Actualités récentes</h2>
+          <p>Restez informé de toutes les nouvelles du bureau et de l'université.</p>
+        </div>
+        <div class="cards-grid" id="homeNewsGrid"></div>
+        <div class="section-more">
+          <button class="btn btn-primary" onclick="showPage('actualites')">Toutes les actualités <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prochains événements -->
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Agenda</span>
+          <h2>Prochains événements</h2>
+          <p>Ne manquez aucune activité organisée par le bureau.</p>
+        </div>
+        <div class="events-list" id="homeEventsList"></div>
+        <div class="section-more">
+          <button class="btn btn-primary" onclick="showPage('evenements')">Voir tous les événements <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clubs aperçu -->
+    <div class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Vie associative</span>
+          <h2>Nos clubs étudiants</h2>
+          <p>Rejoignez un club et développez vos talents et compétences.</p>
+        </div>
+        <div class="clubs-preview" id="homeClubsChips"></div>
+        <div class="section-more">
+          <button class="btn btn-primary" onclick="showPage('clubs')">Explorer les clubs <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== PAGE : À PROPOS ===== -->
+  <section class="page" id="page-apropos">
+    <div class="page-hero page-hero-blue">
+      <div class="container">
+        <span class="tag">Qui sommes-nous ?</span>
+        <h1>À propos du Bureau</h1>
+        <p>Découvrez notre mission, nos valeurs et nos objectifs.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="about-intro">
+          <div class="about-text">
+            <span class="tag">Notre Présentation</span>
+            <h2>Le Bureau des Étudiants de l'Espace Numérique Ouvert de Saint-Louis</h2>
+            <p>Le BENO_SL — Bureau des Étudiants de l'Espace Numérique Ouvert de Saint-Louis — est une structure de représentation et d'accompagnement des étudiants. Constitué de membres élus par les étudiants eux-mêmes, il est le porte-voix officiel de toute la communauté estudiantine auprès de l'administration.</p>
+            <p>Il œuvre pour améliorer la communication, encourager la participation des étudiants et promouvoir les initiatives académiques, culturelles, sportives et sociales au sein de l'école.</p>
+            <p>Notre bureau est engagé dans une démarche de transparence, d'inclusivité et de dynamisme afin de rendre l'expérience universitaire de chaque étudiant aussi enrichissante que possible.</p>
+          </div>
+          <div class="about-visual">
+            <div class="about-img-placeholder"><img src="logo.jpeg" alt="BENO_SL" style="width:180px;border-radius:50%;"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Notre raison d'être</span>
+          <h2>Mission, Vision & Objectifs</h2>
+        </div>
+        <div class="mvv-grid">
+          <div class="mvv-card">
+            <div class="mvv-icon mission"><i class="fas fa-bullseye"></i></div>
+            <h3>Notre Mission</h3>
+            <p>Représenter et défendre les intérêts des étudiants de l'Espace Numérique Ouvert de Saint-Louis auprès des instances académiques et administratives, tout en favorisant leur épanouissement personnel et collectif.</p>
+          </div>
+          <div class="mvv-card">
+            <div class="mvv-icon vision"><i class="fas fa-eye"></i></div>
+            <h3>Notre Vision</h3>
+            <p>Construire une communauté estudiantine forte, unie et dynamique, où chaque étudiant dispose des ressources et du soutien nécessaires pour réussir ses études et développer ses compétences.</p>
+          </div>
+          <div class="mvv-card">
+            <div class="mvv-icon objectifs"><i class="fas fa-flag"></i></div>
+            <h3>Nos Objectifs</h3>
+            <ul>
+              <li><i class="fas fa-check"></i> Informer et communiquer efficacement</li>
+              <li><i class="fas fa-check"></i> Organiser des activités enrichissantes</li>
+              <li><i class="fas fa-check"></i> Promouvoir les clubs et associations</li>
+              <li><i class="fas fa-check"></i> Soutenir les projets étudiants</li>
+              <li><i class="fas fa-check"></i> Représenter les étudiants auprès de l'administration</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Ce qui nous guide</span>
+          <h2>Nos Valeurs</h2>
+        </div>
+        <div class="values-grid">
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-handshake"></i></div>
+            <h3>Leadership</h3>
+            <p>Nous inspirons et guidons nos pairs vers l'excellence et la réussite.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-heart"></i></div>
+            <h3>Solidarité</h3>
+            <p>Nous nous soutenons mutuellement dans les défis académiques et personnels.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-rocket"></i></div>
+            <h3>Innovation</h3>
+            <p>Nous cherchons des solutions créatives pour améliorer la vie étudiante.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-fist-raised"></i></div>
+            <h3>Engagement</h3>
+            <p>Nous nous dévouons pleinement au service de la communauté estudiantine.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-balance-scale"></i></div>
+            <h3>Représentation</h3>
+            <p>Chaque voix compte. Nous portons les préoccupations de tous les étudiants.</p>
+          </div>
+          <div class="value-card">
+            <div class="value-icon"><i class="fas fa-eye"></i></div>
+            <h3>Transparence</h3>
+            <p>Nous communiquons ouvertement sur nos activités et décisions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : LE BUREAU ===== -->
+  <section class="page" id="page-bureau">
+    <div class="page-hero page-hero-green">
+      <div class="container">
+        <span class="tag">L'équipe dirigeante</span>
+        <h1>Notre Équipe</h1>
+        <p>Découvrez les membres du bureau qui œuvrent pour vous.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">2024 — 2025</span>
+          <h2>Le Bureau Exécutif</h2>
+          <p>Des étudiants engagés, élus par leurs pairs pour les représenter.</p>
+        </div>
+
+        <!-- Président en vedette -->
+        <div id="presidentFeatured"></div>
+
+        <!-- Autres membres -->
+        <div class="team-grid" id="teamGrid"></div>
+      </div>
+    </div>
+
+    <div class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Organisation</span>
+          <h2>Nos Commissions</h2>
+          <p>Des cellules spécialisées pour des actions ciblées et efficaces.</p>
+        </div>
+        <div class="commissions-grid">
+          <div class="commission-card">
+            <i class="fas fa-bullhorn"></i>
+            <h3>Commission Communication</h3>
+            <p>Gère la communication officielle du bureau et anime les réseaux sociaux.</p>
+          </div>
+          <div class="commission-card">
+            <i class="fas fa-calendar-check"></i>
+            <h3>Commission Événements</h3>
+            <p>Planifie et organise tous les événements culturels, sportifs et académiques.</p>
+          </div>
+          <div class="commission-card">
+            <i class="fas fa-users"></i>
+            <h3>Commission Clubs</h3>
+            <p>Supervise et soutient les clubs et associations étudiantes.</p>
+          </div>
+          <div class="commission-card">
+            <i class="fas fa-book"></i>
+            <h3>Commission Académique</h3>
+            <p>Traite les questions académiques et fait le lien avec l'administration.</p>
+          </div>
+          <div class="commission-card">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>Commission Sociale</h3>
+            <p>S'occupe du bien-être des étudiants et des actions de solidarité.</p>
+          </div>
+          <div class="commission-card">
+            <i class="fas fa-trophy"></i>
+            <h3>Commission Sport</h3>
+            <p>Organise les activités sportives et les tournois inter-filières.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : ACTUALITÉS ===== -->
+  <section class="page" id="page-actualites">
+    <div class="page-hero page-hero-orange">
+      <div class="container">
+        <span class="tag">Informations officielles</span>
+        <h1>Actualités & Annonces</h1>
+        <p>Toutes les dernières informations du bureau des étudiants.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <!-- Filtres -->
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterNews('all', this)">Toutes</button>
+          <button class="filter-btn" onclick="filterNews('annonce', this)">Annonces</button>
+          <button class="filter-btn" onclick="filterNews('formation', this)">Formations</button>
+          <button class="filter-btn" onclick="filterNews('opportunite', this)">Opportunités</button>
+          <button class="filter-btn" onclick="filterNews('info', this)">Infos académiques</button>
+        </div>
+
+        <!-- Articles -->
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : ÉVÉNEMENTS ===== -->
+  <section class="page" id="page-evenements">
+    <div class="page-hero page-hero-purple">
+      <div class="container">
+        <span class="tag">Agenda étudiant</span>
+        <h1>Événements</h1>
+        <p>Tous les événements organisés par le bureau et ses partenaires.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <button class="filter-btn active">Tous</button>
+          <button class="filter-btn">Culturel</button>
+          <button class="filter-btn">Sportif</button>
+          <button class="filter-btn">Académique</button>
+          <button class="filter-btn">Formation</button>
+        </div>
+
+        <div class="events-grid" id="eventsPageGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : CLUBS ===== -->
+  <section class="page" id="page-clubs">
+    <div class="page-hero page-hero-green">
+      <div class="container">
+        <span class="tag">Vie associative</span>
+        <h1>Clubs & Associations</h1>
+        <p>Rejoignez un club et développez vos talents, compétences et réseau.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="clubsPageTitle">Nos clubs étudiants</h2>
+          <p>Choisissez le club qui correspond à vos passions et rejoignez-nous !</p>
+        </div>
+        <div class="clubs-grid" id="clubsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : GALERIE ===== -->
+  <section class="page" id="page-galerie">
+    <div class="page-hero page-hero-dark">
+      <div class="container">
+        <span class="tag">Nos moments</span>
+        <h1>Galerie Photos</h1>
+        <p>Revivez les meilleurs moments de la vie estudiantine au BENO_SL.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <button class="filter-btn active">Tout voir</button>
+          <button class="filter-btn">Événements</button>
+          <button class="filter-btn">Sport</button>
+          <button class="filter-btn">Culturel</button>
+          <button class="filter-btn">Bureau</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery">
+          <div class="gallery-item tall" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g1"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Journée d'intégration 2024</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g2"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Tournoi de football</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g3"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Débattons 2024</span></div>
+          </div>
+          <div class="gallery-item wide" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g4"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Soirée culturelle</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g5"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Atelier leadership</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g6"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Réunion du bureau</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g7"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Club Numérique</span></div>
+          </div>
+          <div class="gallery-item tall" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g8"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Remise de prix</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g9"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Conférence entrepreneuriat</span></div>
+          </div>
+          <div class="gallery-item wide" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g10"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Photo officielle BDE 2024</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g11"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Hackathon numérique</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(this)">
+            <div class="gallery-placeholder g12"><i class="fas fa-image"></i></div>
+            <div class="gallery-overlay"><span>Sortie pédagogique</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+      <div class="lightbox-content">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+        <div class="lightbox-img-placeholder"><i class="fas fa-image"></i><p id="lightboxCaption"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : SERVICES ===== -->
+  <section class="page" id="page-services">
+    <div class="page-hero page-hero-blue">
+      <div class="container">
+        <span class="tag">Pour les étudiants</span>
+        <h1>Services aux Étudiants</h1>
+        <p>Le bureau met à votre disposition des services pratiques pour faciliter votre parcours.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="services-grid">
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-compass"></i></div>
+            <h3>Orientation & Accompagnement</h3>
+            <p>Besoin de conseils sur votre parcours académique ou professionnel ? Notre cellule d'orientation est là pour vous guider et vous accompagner dans vos choix.</p>
+            <button class="btn btn-sm" onclick="showPage('contact')">Prendre contact</button>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-door-open"></i></div>
+            <h3>Aide à l'intégration</h3>
+            <p>Pour les nouveaux étudiants, nous offrons un programme d'accompagnement pour faciliter votre intégration dans la vie universitaire de l'Espace Numérique Ouvert.</p>
+            <button class="btn btn-sm" onclick="showPage('formulaires')">S'inscrire</button>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-file-alt"></i></div>
+            <h3>Appui administratif</h3>
+            <p>Difficultés avec les démarches administratives ? Le bureau vous aide à comprendre les procédures et à constituer vos dossiers.</p>
+            <button class="btn btn-sm" onclick="showPage('contact')">Demander de l'aide</button>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-book-reader"></i></div>
+            <h3>Informations académiques</h3>
+            <p>Calendriers, résultats, programmes, réformes... Le bureau centralise toutes les informations académiques importantes pour vous.</p>
+            <button class="btn btn-sm">Voir les ressources</button>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-users-cog"></i></div>
+            <h3>Mise en relation — Clubs</h3>
+            <p>Vous souhaitez rejoindre un club ou créer le vôtre ? Le bureau facilite la mise en relation avec les responsables de clubs et associations.</p>
+            <button class="btn btn-sm" onclick="showPage('clubs')">Voir les clubs</button>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="fas fa-briefcase"></i></div>
+            <h3>Stage & Emploi</h3>
+            <p>Le bureau relaie les offres de stage et d'emploi, et organise des ateliers de préparation aux entretiens et à la recherche d'emploi.</p>
+            <button class="btn btn-sm" onclick="showPage('actualites')">Voir les offres</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Questions fréquentes</span>
+          <h2>FAQ</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Comment rejoindre un club étudiant ?
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Pour rejoindre un club, rendez-vous sur la page "Clubs" du site, choisissez le club qui vous intéresse et cliquez sur "Rejoindre le club". Vous serez redirigé vers le formulaire d'adhésion. Vous pouvez aussi vous présenter directement au bureau des étudiants.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Comment contacter le bureau des étudiants ?
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Vous pouvez nous contacter par e-mail, par téléphone, ou en vous présentant directement à nos locaux au campus de l'Espace Numérique Ouvert de Saint-Louis. Vous trouverez toutes nos coordonnées sur la page "Contact".</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Comment s'inscrire à un événement ?
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Sur la page "Événements", chaque événement dispose d'un bouton "S'inscrire" qui vous redirige vers le formulaire d'inscription. Pour certains événements gratuits et ouverts à tous, aucune inscription préalable n'est requise.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Comment soumettre une suggestion ou une réclamation ?
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Vous pouvez utiliser le formulaire "Suggestion / Réclamation" disponible sur la page "Formulaires", envoyer un e-mail au bureau ou déposer un courrier à nos locaux. Toutes les suggestions sont examinées lors des réunions du bureau.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Comment créer un nouveau club étudiant ?
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Pour créer un club, vous devez soumettre un dossier comprenant : le nom et l'objet du club, une liste de 10 membres fondateurs minimum, un règlement intérieur, et un plan d'activités. Déposez votre dossier au bureau des étudiants pour examen.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents utiles -->
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="tag">Ressources</span>
+          <h2>Documents utiles</h2>
+        </div>
+        <div class="docs-grid">
+          <div class="doc-card">
+            <i class="fas fa-file-pdf"></i>
+            <div>
+              <h4>Guide de l'étudiant 2024-2025</h4>
+              <span>PDF — 2.4 Mo</span>
+            </div>
+            <button class="btn-icon"><i class="fas fa-download"></i></button>
+          </div>
+          <div class="doc-card">
+            <i class="fas fa-file-pdf"></i>
+            <div>
+              <h4>Règlement intérieur de l'ENO Saint-Louis</h4>
+              <span>PDF — 1.1 Mo</span>
+            </div>
+            <button class="btn-icon"><i class="fas fa-download"></i></button>
+          </div>
+          <div class="doc-card">
+            <i class="fas fa-file-excel"></i>
+            <div>
+              <h4>Calendrier académique 2024-2025</h4>
+              <span>Excel — 450 Ko</span>
+            </div>
+            <button class="btn-icon"><i class="fas fa-download"></i></button>
+          </div>
+          <div class="doc-card">
+            <i class="fas fa-file-word"></i>
+            <div>
+              <h4>Formulaire de demande de bourse</h4>
+              <span>Word — 200 Ko</span>
+            </div>
+            <button class="btn-icon"><i class="fas fa-download"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : FORMULAIRES ===== -->
+  <section class="page" id="page-formulaires">
+    <div class="page-hero page-hero-orange">
+      <div class="container">
+        <span class="tag">Participez</span>
+        <h1>Formulaires & Inscriptions</h1>
+        <p>Inscrivez-vous aux événements, rejoignez un club, soumettez vos candidatures.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="forms-tabs">
+          <button class="form-tab active" onclick="showForm('event-form', this)"><i class="fas fa-calendar-check"></i> Événement</button>
+          <button class="form-tab" onclick="showForm('club-form', this)"><i class="fas fa-users"></i> Club</button>
+          <button class="form-tab" onclick="showForm('suggestion-form', this)"><i class="fas fa-lightbulb"></i> Suggestion</button>
+          <button class="form-tab" onclick="showForm('contact-form-tab', this)"><i class="fas fa-envelope"></i> Contact</button>
+        </div>
+
+        <div class="form-panel active" id="event-form">
+          <h2><i class="fas fa-calendar-check"></i> Inscription à un événement</h2>
+          <form onsubmit="submitForm(event, 'Inscription événement')">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" placeholder="Votre prénom" required />
+              </div>
+              <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" placeholder="Votre nom de famille" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>E-mail *</label>
+                <input type="email" placeholder="votre@email.com" required />
+              </div>
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input type="tel" placeholder="+221 XX XXX XX XX" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Filière *</label>
+                <select required>
+                  <option value="">Sélectionnez votre filière</option>
+                  <option>Informatique</option>
+                  <option>Gestion</option>
+                  <option>Droit</option>
+                  <option>Lettres</option>
+                  <option>Sciences</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Niveau *</label>
+                <select required>
+                  <option value="">Sélectionnez votre niveau</option>
+                  <option>Licence 1</option>
+                  <option>Licence 2</option>
+                  <option>Licence 3</option>
+                  <option>Master 1</option>
+                  <option>Master 2</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Événement souhaité *</label>
+              <select required>
+                <option value="">Choisissez un événement</option>
+                <option>Journée d'intégration 2025 (15 Avr)</option>
+                <option>Tournoi inter-filières de football (22 Avr)</option>
+                <option>Débattons — Édition Printemps (30 Avr)</option>
+                <option>Atelier CV & Recherche d'emploi (10 Mai)</option>
+                <option>Soirée culturelle des nations (20 Mai)</option>
+                <option>Conférence entrepreneuriat jeune (5 Jun)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Message (optionnel)</label>
+              <textarea rows="3" placeholder="Informations complémentaires..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Soumettre mon inscription</button>
+          </form>
+        </div>
+
+        <div class="form-panel" id="club-form">
+          <h2><i class="fas fa-users"></i> Adhésion à un club</h2>
+          <form onsubmit="submitForm(event, 'Adhésion club')">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" placeholder="Votre prénom" required />
+              </div>
+              <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" placeholder="Votre nom de famille" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>E-mail *</label>
+                <input type="email" placeholder="votre@email.com" required />
+              </div>
+              <div class="form-group">
+                <label>Téléphone *</label>
+                <input type="tel" placeholder="+221 XX XXX XX XX" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Club souhaité *</label>
+              <select required>
+                <option value="">Choisissez un club</option>
+                <option>Club Numérique</option>
+                <option>Club Débat</option>
+                <option>Club Sport</option>
+                <option>Club Culturel</option>
+                <option>Club Leadership</option>
+                <option>Club Sciences</option>
+                <option>Club Média</option>
+                <option>Club Arts & Lettres</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Motivation *</label>
+              <textarea rows="4" placeholder="Expliquez pourquoi vous souhaitez rejoindre ce club et ce que vous pouvez y apporter..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Compétences ou expériences liées au club</label>
+              <textarea rows="3" placeholder="Décrivez vos compétences, expériences ou passions en lien avec le club..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Soumettre ma candidature</button>
+          </form>
+        </div>
+
+        <div class="form-panel" id="suggestion-form">
+          <h2><i class="fas fa-lightbulb"></i> Suggestion ou Réclamation</h2>
+          <form onsubmit="submitForm(event, 'Suggestion/Réclamation')">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom</label>
+                <input type="text" placeholder="Votre prénom (optionnel)" />
+              </div>
+              <div class="form-group">
+                <label>Nom</label>
+                <input type="text" placeholder="Votre nom (optionnel)" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>E-mail (pour vous répondre)</label>
+              <input type="email" placeholder="votre@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Type *</label>
+              <select required>
+                <option value="">Sélectionnez</option>
+                <option>Suggestion d'activité</option>
+                <option>Réclamation</option>
+                <option>Amélioration</option>
+                <option>Retour d'expérience</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Votre message *</label>
+              <textarea rows="5" placeholder="Décrivez votre suggestion ou réclamation en détail..." required></textarea>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" /> Je souhaite rester anonyme
+            </label>
+            <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Envoyer</button>
+          </form>
+        </div>
+
+        <div class="form-panel" id="contact-form-tab">
+          <h2><i class="fas fa-envelope"></i> Formulaire de contact</h2>
+          <form onsubmit="submitForm(event, 'Contact')">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" required placeholder="Votre prénom" />
+              </div>
+              <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" required placeholder="Votre nom" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>E-mail *</label>
+              <input type="email" required placeholder="votre@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Objet *</label>
+              <input type="text" required placeholder="Objet de votre message" />
+            </div>
+            <div class="form-group">
+              <label>Message *</label>
+              <textarea rows="5" required placeholder="Écrivez votre message ici..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Envoyer le message</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE : CONTACT ===== -->
+  <section class="page" id="page-contact">
+    <div class="page-hero page-hero-dark">
+      <div class="container">
+        <span class="tag">Joignez-nous</span>
+        <h1>Contactez-nous</h1>
+        <p>Le bureau est disponible pour répondre à toutes vos questions.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="container">
+        <div class="contact-layout">
+          <div class="contact-info">
+            <h2>Coordonnées du Bureau</h2>
+            <div class="contact-item">
+              <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div>
+                <h4>Adresse</h4>
+                <p>Espace Numérique Ouvert (ENO)<br/>Saint-Louis, Sénégal</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+              <div>
+                <h4>E-mail</h4>
+                <p>bde.eno.saintlouis@gmail.com</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon"><i class="fas fa-phone"></i></div>
+              <div>
+                <h4>Téléphone</h4>
+                <p>+221 XX XXX XX XX</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon"><i class="fas fa-clock"></i></div>
+              <div>
+                <h4>Horaires du bureau</h4>
+                <p>Lundi – Vendredi : 9h00 – 17h00<br/>Samedi : 9h00 – 12h00</p>
+              </div>
+            </div>
+
+            <div class="social-section">
+              <h4>Suivez-nous</h4>
+              <div class="social-links">
+                <a href="#" class="social-btn facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-btn twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-btn instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-btn whatsapp"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="social-btn youtube"><i class="fab fa-youtube"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-wrapper">
+            <h2>Envoyez-nous un message</h2>
+            <form onsubmit="submitForm(event, 'Contact')">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Prénom *</label>
+                  <input type="text" required placeholder="Votre prénom" />
+                </div>
+                <div class="form-group">
+                  <label>Nom *</label>
+                  <input type="text" required placeholder="Votre nom" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>E-mail *</label>
+                <input type="email" required placeholder="votre@email.com" />
+              </div>
+              <div class="form-group">
+                <label>Objet</label>
+                <input type="text" placeholder="Objet de votre message" />
+              </div>
+              <div class="form-group">
+                <label>Message *</label>
+                <textarea rows="5" required placeholder="Écrivez votre message ici..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-large btn-full"><i class="fas fa-paper-plane"></i> Envoyer le message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map placeholder -->
+    <div class="map-section">
+      <div class="map-placeholder">
+        <i class="fas fa-map-marked-alt"></i>
+        <p>Espace Numérique Ouvert de Saint-Louis, Sénégal</p>
+        <span>Carte Google Maps — À configurer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo">
+            <img src="logo.jpeg" alt="BENO_SL" class="logo-img" />
+          </div>
+          <p>Bureau des Étudiants de l'Espace Numérique Ouvert de Saint-Louis. Informer, rassembler et représenter les étudiants.</p>
+          <div class="social-links small">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="#" onclick="showPage('accueil')">Accueil</a></li>
+            <li><a href="#" onclick="showPage('apropos')">À propos</a></li>
+            <li><a href="#" onclick="showPage('bureau')">Le Bureau</a></li>
+            <li><a href="#" onclick="showPage('actualites')">Actualités</a></li>
+            <li><a href="#" onclick="showPage('evenements')">Événements</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Communauté</h4>
+          <ul>
+            <li><a href="#" onclick="showPage('clubs')">Clubs & Associations</a></li>
+            <li><a href="#" onclick="showPage('galerie')">Galerie</a></li>
+            <li><a href="#" onclick="showPage('services')">Services</a></li>
+            <li><a href="#" onclick="showPage('formulaires')">Formulaires</a></li>
+            <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact rapide</h4>
+          <p><i class="fas fa-map-marker-alt"></i> ENO (Espace Numérique Ouvert), Saint-Louis</p>
+          <p><i class="fas fa-envelope"></i> bde.eno.saintlouis@gmail.com</p>
+          <p><i class="fas fa-phone"></i> +221 XX XXX XX XX</p>
+          <p><i class="fas fa-clock"></i> Lun–Ven : 9h00 – 17h00</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2025 BENO_SL — Bureau des Étudiants de l'Espace Numérique Ouvert de Saint-Louis. Tous droits réservés.</p>
+        <p>Conçu avec <i class="fas fa-heart" style="color:#e74c3c"></i> pour les étudiants de l'ENO de Saint-Louis &nbsp;·&nbsp; <a href="admin.html" style="color:rgba(255,255,255,0.3);font-size:0.8rem;"><i class="fas fa-lock"></i> Admin</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp floating button -->
+  <a href="https://wa.me/221XXXXXXXXX" class="whatsapp-float" target="_blank" title="Contactez-nous sur WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
