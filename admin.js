@@ -4,7 +4,6 @@
    ============================================================ */
 
 const KEYS = { news: 'benosl_news', events: 'benosl_events', clubs: 'benosl_clubs', members: 'benosl_members', session: 'benosl_admin' };
-const PASSWORD = 'benosl2025';
 
 const CAT_LABELS = { annonce: 'Annonce', formation: 'Formation', opportunite: 'Opportunité', info: 'Info académique' };
 const CAT_CLASSES = { annonce: 'badge-annonce', formation: 'badge-formation', opportunite: 'badge-opportunite', info: 'badge-info' };
@@ -168,25 +167,49 @@ function handlePhotoFile(input) {
 // ============================================================
 // AUTHENTIFICATION
 // ============================================================
-function handleLogin(e) {
+const sb = window.benoSupabase;
+
+async function handleLogin(e) {
   e.preventDefault();
-  const pwd = document.getElementById('pwdInput').value;
   const errEl = document.getElementById('loginError');
-  if (pwd === PASSWORD) {
-    sessionStorage.setItem(KEYS.session, 'true');
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('adminApp').style.display = 'flex';
-    initApp();
-  } else {
+  const errText = document.getElementById('loginErrorText');
+  const showError = msg => {
+    errText.textContent = msg;
     errEl.classList.add('show');
+    setTimeout(() => errEl.classList.remove('show'), 4000);
+  };
+  if (!sb) { showError('Connexion indisponible : Supabase n\'est pas configuré.'); return; }
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('pwdInput').value;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
     document.getElementById('pwdInput').value = '';
     document.getElementById('pwdInput').focus();
-    setTimeout(() => errEl.classList.remove('show'), 3000);
+    showError('E-mail ou mot de passe incorrect.');
+    return;
   }
+  if (!(await checkIsAdmin())) {
+    await sb.auth.signOut();
+    showError("Ce compte n'a pas les droits d'administration.");
+    return;
+  }
+  enterApp(data.user);
 }
 
-function logout() {
-  sessionStorage.removeItem(KEYS.session);
+async function checkIsAdmin() {
+  const { data, error } = await sb.rpc('beno_is_admin');
+  return !error && data === true;
+}
+
+function enterApp(user) {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminApp').style.display = 'flex';
+  if (user && user.email) document.getElementById('headerUser').textContent = user.email;
+  initApp();
+}
+
+async function logout() {
+  if (sb) await sb.auth.signOut();
   document.getElementById('adminApp').style.display = 'none';
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('pwdInput').value = '';
@@ -214,7 +237,7 @@ function showSection(name, navEl) {
   const sec = document.getElementById('section-' + name);
   if (sec) sec.classList.add('active');
 
-  const titles = { dashboard: 'Tableau de bord', news: 'Actualités', events: 'Événements', clubs: 'Clubs', bureau: 'Le Bureau Exécutif' };
+  const titles = { dashboard: 'Tableau de bord', news: 'Actualités', events: 'Événements', clubs: 'Clubs', bureau: 'Le Bureau Exécutif', inscrits: 'Inscrits' };
   document.getElementById('headerTitle').textContent = titles[name] || name;
 
   if (navEl) navEl.classList.add('active');
@@ -228,6 +251,7 @@ function showSection(name, navEl) {
   if (name === 'events')    renderEventsTable();
   if (name === 'clubs')     renderClubsTable();
   if (name === 'bureau')    renderBureauTable();
+  if (name === 'inscrits')  loadInscriptions();
 
   // Fermer sidebar sur mobile
   if (window.innerWidth <= 900) {
@@ -261,6 +285,7 @@ function initApp() {
   renderEventsTable();
   renderClubsTable();
   renderBureauTable();
+  loadInscriptions();
 }
 
 function updateCounts() {
@@ -1039,13 +1064,94 @@ function adminToast(msg, type = '') {
 }
 
 // ============================================================
+// INSCRITS (Supabase)
+// ============================================================
+let inscriptions = [];
+
+async function loadInscriptions() {
+  if (!sb) return;
+  const { data, error } = await sb.from('beno_inscriptions').select('*').order('created_at', { ascending: false });
+  if (error) { adminToast('Impossible de charger les inscrits.', 'error'); return; }
+  inscriptions = data || [];
+  document.getElementById('navInscritsCount').textContent = inscriptions.length;
+  const sel = document.getElementById('inscritsActivite');
+  const current = sel.value;
+  const activites = [...new Set(inscriptions.map(i => i.activite))].sort((a, b) => a.localeCompare(b, 'fr'));
+  sel.innerHTML = '<option value="">Toutes les activités</option>' + activites.map(a => {
+    const n = inscriptions.filter(i => i.activite === a).length;
+    return `<option value="${escape(a)}"${a === current ? ' selected' : ''}>${escape(a)} (${n})</option>`;
+  }).join('');
+  renderInscriptions();
+}
+
+function filteredInscriptions() {
+  const act = document.getElementById('inscritsActivite').value;
+  const q = document.getElementById('inscritsSearch').value.trim().toLowerCase();
+  return inscriptions.filter(i =>
+    (!act || i.activite === act) &&
+    (!q || [i.prenom, i.nom, i.email, i.telephone, i.filiere, i.niveau, i.activite].join(' ').toLowerCase().includes(q))
+  );
+}
+
+function renderInscriptions() {
+  const rows = filteredInscriptions();
+  const tbody = document.getElementById('inscritsTableBody');
+  const empty = document.getElementById('inscritsEmpty');
+  document.getElementById('inscritsSummary').textContent =
+    `${rows.length} inscrit${rows.length > 1 ? 's' : ''}` + (rows.length !== inscriptions.length ? ` sur ${inscriptions.length}` : '');
+  empty.style.display = rows.length ? 'none' : 'block';
+  document.getElementById('inscritsEmptyText').textContent = inscriptions.length
+    ? 'Aucun inscrit ne correspond à ce filtre.' : 'Aucune inscription pour le moment.';
+  tbody.innerHTML = rows.map(i => `
+    <tr>
+      <td style="white-space:nowrap">${new Date(i.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
+      <td><strong>${escape(i.prenom)} ${escape(i.nom)}</strong>${i.message ? `<div class="inscrit-msg" title="${escape(i.message)}">${escape(i.message)}</div>` : ''}</td>
+      <td><a href="mailto:${escape(i.email)}">${escape(i.email)}</a>${i.telephone ? `<br><a href="tel:${escape(i.telephone)}">${escape(i.telephone)}</a>` : ''}</td>
+      <td>${escape(i.filiere || '—')}${i.niveau ? `<br><span class="inscrit-niveau">${escape(i.niveau)}</span>` : ''}</td>
+      <td><span class="badge ${i.type === 'club' ? 'badge-formation' : 'badge-event'}">${i.type === 'club' ? 'Club' : 'Événement'}</span><br>${escape(i.activite)}</td>
+      <td><div class="action-btns"><button class="btn-del" onclick="deleteInscription(${Number(i.id)})" title="Supprimer"><i class="fas fa-trash"></i></button></div></td>
+    </tr>`).join('');
+}
+
+async function deleteInscription(id) {
+  if (!confirm('Supprimer cette inscription ?')) return;
+  const { error } = await sb.from('beno_inscriptions').delete().eq('id', id);
+  if (error) { adminToast('Suppression impossible.', 'error'); return; }
+  adminToast('Inscription supprimée.', 'error');
+  loadInscriptions();
+}
+
+function exportInscriptionsCsv() {
+  const rows = filteredInscriptions();
+  if (!rows.length) { adminToast('Aucun inscrit à exporter.', 'error'); return; }
+  const cols = [['created_at', 'Date'], ['type', 'Type'], ['activite', 'Activité'], ['prenom', 'Prénom'], ['nom', 'Nom'],
+    ['email', 'E-mail'], ['telephone', 'Téléphone'], ['filiere', 'Filière'], ['niveau', 'Niveau'], ['message', 'Message']];
+  const cell = v => {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t) && !/^\+?[\d\s().-]+$/.test(t)) t = "'" + t;
+    return '"' + t.replace(/"/g, '""') + '"';
+  };
+  const lines = [cols.map(c => cell(c[1])).join(';')].concat(rows.map(r => cols.map(([k]) =>
+    cell(k === 'created_at' ? new Date(r[k]).toLocaleString('fr-FR') : k === 'type' ? (r[k] === 'club' ? 'Club' : 'Événement') : r[k])
+  ).join(';')));
+  const act = document.getElementById('inscritsActivite').value;
+  const name = 'inscrits-' + (act ? act.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'tous') + '.csv';
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ============================================================
 // VÉRIFICATION SESSION & DÉMARRAGE
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
-  if (sessionStorage.getItem(KEYS.session) === 'true') {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('adminApp').style.display = 'flex';
-    initApp();
+  if (sb) {
+    sb.auth.getSession().then(async ({ data }) => {
+      if (data.session && await checkIsAdmin()) enterApp(data.session.user);
+    });
   }
   // Fermer sidebar si clic extérieur sur mobile
   document.addEventListener('click', e => {

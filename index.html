@@ -756,43 +756,61 @@
 
         <div class="form-panel active" id="event-form">
           <h2><i class="fas fa-calendar-check"></i> Inscription à un événement</h2>
-          <form onsubmit="submitForm(event, 'Inscription événement')">
+          <form onsubmit="submitInscription(event, 'evenement')">
             <div class="form-row">
               <div class="form-group">
                 <label>Prénom *</label>
-                <input type="text" placeholder="Votre prénom" required />
+                <input type="text" name="prenom" placeholder="Votre prénom" required maxlength="80" />
               </div>
               <div class="form-group">
                 <label>Nom *</label>
-                <input type="text" placeholder="Votre nom de famille" required />
+                <input type="text" name="nom" placeholder="Votre nom de famille" required maxlength="80" />
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>E-mail *</label>
-                <input type="email" placeholder="votre@email.com" required />
+                <input type="email" name="email" placeholder="votre@email.com" required maxlength="200" />
               </div>
               <div class="form-group">
                 <label>Téléphone</label>
-                <input type="tel" placeholder="+221 XX XXX XX XX" />
+                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" maxlength="40" />
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>Filière *</label>
-                <select required>
+                <select name="filiere" required>
                   <option value="">Sélectionnez votre filière</option>
-                  <option>Informatique</option>
-                  <option>Gestion</option>
-                  <option>Droit</option>
-                  <option>Lettres</option>
-                  <option>Sciences</option>
+                  <optgroup label="Pôle STN">
+                    <option>Arts graphiques et numériques (AGN)</option>
+                    <option>Communication digitale (CD)</option>
+                    <option>Développement d'applications (DA)</option>
+                    <option>Mathématiques appliquées et informatique (MAI)</option>
+                    <option>Multimédia, Internet et communication (MIC)</option>
+                    <option>Modélisation mathématique, analyse et simulation numériques (MMASN)</option>
+                    <option>Sciences informatiques et mathématiques de la cybersécurité (SIMC)</option>
+                    <option>Génétique moléculaire et bio-informatique (GNB)</option>
+                    <option>Robotique (ROB)</option>
+                  </optgroup>
+                  <optgroup label="Pôle LSHE">
+                    <option>Anglais (ANG)</option>
+                    <option>Sciences de l'éducation (SCE)</option>
+                    <option>Sociologie (SOC)</option>
+                  </optgroup>
+                  <optgroup label="Pôle SEJA">
+                    <option>Sciences économiques et de gestion (SEG)</option>
+                    <option>Science politique (SP)</option>
+                    <option>Sciences juridiques (SJ)</option>
+                    <option>Administration économique et sociale (AES)</option>
+                    <option>Droit et informatique — Legal Tech (DI)</option>
+                  </optgroup>
                   <option>Autre</option>
                 </select>
               </div>
               <div class="form-group">
                 <label>Niveau *</label>
-                <select required>
+                <select name="niveau" required>
                   <option value="">Sélectionnez votre niveau</option>
                   <option>Licence 1</option>
                   <option>Licence 2</option>
@@ -804,19 +822,13 @@
             </div>
             <div class="form-group">
               <label>Événement souhaité *</label>
-              <select required>
+              <select name="activite" id="eventSelect" required>
                 <option value="">Choisissez un événement</option>
-                <option>Journée d'intégration 2025 (15 Avr)</option>
-                <option>Tournoi inter-filières de football (22 Avr)</option>
-                <option>Débattons — Édition Printemps (30 Avr)</option>
-                <option>Atelier CV & Recherche d'emploi (10 Mai)</option>
-                <option>Soirée culturelle des nations (20 Mai)</option>
-                <option>Conférence entrepreneuriat jeune (5 Jun)</option>
               </select>
             </div>
             <div class="form-group">
               <label>Message (optionnel)</label>
-              <textarea rows="3" placeholder="Informations complémentaires..."></textarea>
+              <textarea name="message" rows="3" placeholder="Informations complémentaires..." maxlength="1000"></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Soumettre mon inscription</button>
           </form>
@@ -824,48 +836,70 @@
 
         <div class="form-panel" id="club-form">
           <h2><i class="fas fa-users"></i> Adhésion à un club</h2>
-          <form onsubmit="submitForm(event, 'Adhésion club')">
+          <form onsubmit="submitInscription(event, 'club')">
             <div class="form-row">
               <div class="form-group">
                 <label>Prénom *</label>
-                <input type="text" placeholder="Votre prénom" required />
+                <input type="text" name="prenom" placeholder="Votre prénom" required maxlength="80" />
               </div>
               <div class="form-group">
                 <label>Nom *</label>
-                <input type="text" placeholder="Votre nom de famille" required />
+                <input type="text" name="nom" placeholder="Votre nom de famille" required maxlength="80" />
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>E-mail *</label>
-                <input type="email" placeholder="votre@email.com" required />
+                <input type="email" name="email" placeholder="votre@email.com" required maxlength="200" />
               </div>
               <div class="form-group">
                 <label>Téléphone *</label>
-                <input type="tel" placeholder="+221 XX XXX XX XX" required />
+                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" required maxlength="40" />
               </div>
             </div>
             <div class="form-group">
+              <label>Filière *</label>
+              <select name="filiere" required>
+                  <option value="">Sélectionnez votre filière</option>
+                  <optgroup label="Pôle STN">
+                    <option>Arts graphiques et numériques (AGN)</option>
+                    <option>Communication digitale (CD)</option>
+                    <option>Développement d'applications (DA)</option>
+                    <option>Mathématiques appliquées et informatique (MAI)</option>
+                    <option>Multimédia, Internet et communication (MIC)</option>
+                    <option>Modélisation mathématique, analyse et simulation numériques (MMASN)</option>
+                    <option>Sciences informatiques et mathématiques de la cybersécurité (SIMC)</option>
+                    <option>Génétique moléculaire et bio-informatique (GNB)</option>
+                    <option>Robotique (ROB)</option>
+                  </optgroup>
+                  <optgroup label="Pôle LSHE">
+                    <option>Anglais (ANG)</option>
+                    <option>Sciences de l'éducation (SCE)</option>
+                    <option>Sociologie (SOC)</option>
+                  </optgroup>
+                  <optgroup label="Pôle SEJA">
+                    <option>Sciences économiques et de gestion (SEG)</option>
+                    <option>Science politique (SP)</option>
+                    <option>Sciences juridiques (SJ)</option>
+                    <option>Administration économique et sociale (AES)</option>
+                    <option>Droit et informatique — Legal Tech (DI)</option>
+                  </optgroup>
+                  <option>Autre</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Club souhaité *</label>
-              <select required>
+              <select name="activite" id="clubSelect" required>
                 <option value="">Choisissez un club</option>
-                <option>Club Numérique</option>
-                <option>Club Débat</option>
-                <option>Club Sport</option>
-                <option>Club Culturel</option>
-                <option>Club Leadership</option>
-                <option>Club Sciences</option>
-                <option>Club Média</option>
-                <option>Club Arts & Lettres</option>
               </select>
             </div>
             <div class="form-group">
               <label>Motivation *</label>
-              <textarea rows="4" placeholder="Expliquez pourquoi vous souhaitez rejoindre ce club et ce que vous pouvez y apporter..." required></textarea>
+              <textarea name="motivation" rows="4" maxlength="1000" placeholder="Expliquez pourquoi vous souhaitez rejoindre ce club et ce que vous pouvez y apporter..." required></textarea>
             </div>
             <div class="form-group">
               <label>Compétences ou expériences liées au club</label>
-              <textarea rows="3" placeholder="Décrivez vos compétences, expériences ou passions en lien avec le club..."></textarea>
+              <textarea name="competences" rows="3" maxlength="900" placeholder="Décrivez vos compétences, expériences ou passions en lien avec le club..."></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Soumettre ma candidature</button>
           </form>
@@ -1101,6 +1135,8 @@
   <!-- Toast notification -->
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
