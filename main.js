@@ -134,6 +134,8 @@ const CLUB_COLORS = [
   'linear-gradient(135deg,#3b0764,#a855f7)'
 ];
 
+const CAT_ICONS = { annonce: 'fas fa-bullhorn', formation: 'fas fa-chalkboard-teacher', opportunite: 'fas fa-rocket', info: 'fas fa-graduation-cap' };
+
 const CAT_LABELS = { annonce: 'Annonce', formation: 'Formation', opportunite: 'Opportunité', info: 'Info académique' };
 
 // ============================================================
@@ -161,7 +163,7 @@ function renderHomeNews() {
   const news = getData('benosl_news', DEFAULT_NEWS).slice(0, 3);
   el.innerHTML = news.map(n => `
     <div class="card news-card">
-      <div class="card-img news-img-${n.color}"></div>
+      <div class="card-img news-img-${n.color}"><i class="${CAT_ICONS[n.category] || 'fas fa-newspaper'}"></i></div>
       <div class="card-body">
         <span class="card-tag">${CAT_LABELS[n.category] || n.category}</span>
         <h3>${n.title}</h3>
@@ -200,7 +202,7 @@ function renderAllNews() {
   }
   el.innerHTML = news.map(n => `
     <article class="news-article" data-category="${n.category}">
-      <div class="article-img news-img-${n.color}"></div>
+      <div class="article-img news-img-${n.color}"><i class="${CAT_ICONS[n.category] || 'fas fa-newspaper'}"></i></div>
       <div class="article-body">
         <div class="article-meta">
           <span class="article-tag ${n.category}">${CAT_LABELS[n.category] || n.category}</span>
@@ -343,6 +345,7 @@ function showPage(pageId) {
     a.classList.toggle('active', a.dataset.page === pageId);
   });
   document.getElementById('navMenu').classList.remove('open');
+  if (document.getElementById('navToggle')) syncNavToggle();
 
   if (pageId === 'accueil')    setTimeout(animateStats, 300);
   if (pageId === 'actualites') renderAllNews();
@@ -354,12 +357,20 @@ function showPage(pageId) {
 }
 
 // ---- Menu mobile ----
+function syncNavToggle() {
+  const open = document.getElementById('navMenu').classList.contains('open');
+  const toggle = document.getElementById('navToggle');
+  toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+}
 document.getElementById('navToggle').addEventListener('click', () => {
   document.getElementById('navMenu').classList.toggle('open');
+  syncNavToggle();
 });
 document.addEventListener('click', (e) => {
   const navbar = document.querySelector('.navbar');
   if (!navbar.contains(e.target)) document.getElementById('navMenu').classList.remove('open');
+  syncNavToggle();
 });
 
 // ---- Navbar scroll shadow ----
