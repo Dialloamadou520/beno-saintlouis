@@ -47,45 +47,45 @@ const DEFAULT_NEWS = [
 const DEFAULT_EVENTS = [
   {
     id: 1, color: 1, featured: true,
-    title: 'Journée d\'intégration 2025', type: 'Intégration',
-    day: '15', month: 'AVR', year: '2025',
-    time: '9h00 — 17h00', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants',
-    description: 'Grande journée d\'accueil et d\'intégration des nouveaux étudiants. Au programme : présentation du campus, activités de team-building, concert et repas convivial. Une journée inoubliable pour bien commencer l\'année !'
+    title: 'Hackathon BENO_SL', type: 'Hackathon',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
+    description: 'Des équipes d\'étudiants de toutes les filières relèvent un défi numérique en temps limité : idée, prototype et présentation devant un jury.'
   },
   {
     id: 2, color: 2, featured: false,
-    title: 'Tournoi inter-filières de football', type: 'Sportif',
-    day: '22', month: 'AVR', year: '2025',
-    time: '14h00 — 18h00', location: 'Terrain sportif ENO', audience: '',
-    description: 'Compétition sportive amicale entre les différentes filières. Inscrivez votre équipe avant le 18 avril !'
+    title: 'Débattons', type: 'Débat',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Des débats entre étudiants sur des sujets d\'actualité, de société et de la vie universitaire.'
   },
   {
     id: 3, color: 3, featured: false,
-    title: 'Débattons — Édition Printemps', type: 'Débat',
-    day: '30', month: 'AVR', year: '2025',
-    time: '15h00 — 18h00', location: 'Amphithéâtre A', audience: '',
-    description: 'Concours de débat sur des thématiques d\'actualité. Prix pour les 3 meilleurs orateurs.'
+    title: 'Génie en herbe', type: 'Culture générale',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Un jeu de questions-réponses de culture générale où les équipes des filières s\'affrontent.'
   },
   {
     id: 4, color: 4, featured: false,
-    title: 'Atelier CV & Recherche d\'emploi', type: 'Formation',
-    day: '10', month: 'MAI', year: '2025',
-    time: '9h00 — 12h00', location: 'Salle informatique', audience: '',
-    description: 'Atelier pratique sur la rédaction de CV et la préparation aux entretiens professionnels.'
+    title: 'Concours d\'éloquence', type: 'Éloquence',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Les étudiants prennent la parole devant le public et un jury pour convaincre et émouvoir.'
   },
   {
     id: 5, color: 5, featured: false,
-    title: 'Soirée culturelle des nations', type: 'Culturel',
-    day: '20', month: 'MAI', year: '2025',
-    time: '18h00 — 22h00', location: 'Cour de l\'ENO', audience: '',
-    description: 'Célébration de la diversité culturelle avec danses, chants, expositions gastronomiques et artistiques.'
+    title: 'Tournoi inter-filières de football et de handball', type: 'Sportif',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Terrain sportif', audience: 'Équipes des filières',
+    description: 'Les filières de l\'ENO s\'affrontent dans un tournoi de football et de handball.'
   },
   {
     id: 6, color: 6, featured: false,
-    title: 'Conférence sur l\'entrepreneuriat jeune', type: 'Conférence',
-    day: '05', month: 'JUN', year: '2025',
-    time: '10h00 — 13h00', location: 'Grand amphithéâtre', audience: '',
-    description: 'Des entrepreneurs à succès partagent leurs expériences et conseils avec les étudiants.'
+    title: 'Soirée ciné', type: 'Loisirs',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Une projection de film entre étudiants, suivie d\'un moment d\'échange.'
   }
 ];
 
@@ -207,7 +207,9 @@ function renderHomeEvents() {
   const events = getData('benosl_events', DEFAULT_EVENTS).slice(0, 3);
   el.innerHTML = events.map(ev => `
     <div class="event-item">
-      <div class="event-date-box"><span class="event-day">${ev.day}</span><span class="event-month">${ev.month}</span></div>
+      <div class="event-date-box">${hasEventDate(ev)
+        ? `<span class="event-day">${ev.day}</span><span class="event-month">${ev.month}</span>`
+        : `<span class="event-day"><i class="fas fa-calendar-alt"></i></span><span class="event-month">À VENIR</span>`}</div>
       <div class="event-info">
         <h3>${ev.title}</h3>
         <div class="event-meta"><i class="fas fa-clock"></i> ${ev.time} &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
@@ -338,10 +340,22 @@ function renderAllEvents() {
     el.innerHTML = '<p style="text-align:center;color:#6b7280;padding:40px 0;">Aucun événement pour le moment.</p>';
     return;
   }
+  const filterEl = document.getElementById('eventsFilter');
+  if (filterEl) {
+    const types = [...new Set(events.map(ev => ev.type).filter(Boolean))];
+    filterEl.innerHTML = [`<button class="filter-btn active" data-type="">Tous</button>`]
+      .concat(types.map(t => `<button class="filter-btn" data-type="${escapeAttr(t)}">${escapeAttr(t)}</button>`))
+      .join('');
+    filterEl.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => filterEvents(btn.dataset.type, btn));
+    });
+  }
   el.innerHTML = events.map(ev => `
-    <div class="event-card ${ev.featured ? 'featured-event' : ''}">
+    <div class="event-card ${ev.featured ? 'featured-event' : ''}" data-type="${escapeAttr(ev.type || '')}">
       <div class="event-card-header event-color-${ev.color}${ev.photo ? ' has-photo' : ''}"${photoBg(ev.photo)}>
-        <div class="event-card-date"><span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span></div>
+        <div class="event-card-date">${hasEventDate(ev)
+          ? `<span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span>`
+          : `<span class="big-day"><i class="fas fa-calendar-alt"></i></span><span class="big-month">DATE À VENIR</span>`}</div>
         <span class="event-type-badge">${ev.type}</span>
       </div>
       <div class="event-card-body">
@@ -435,10 +449,18 @@ function animateStats() {
 // FILTRE ACTUALITÉS
 // ============================================================
 function filterNews(category, btn) {
-  document.querySelectorAll('.filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.querySelectorAll('#newsGrid .news-article').forEach(article => {
     article.style.display = (category === 'all' || article.dataset.category === category) ? '' : 'none';
+  });
+}
+
+function filterEvents(type, btn) {
+  document.querySelectorAll('#eventsFilter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#eventsPageGrid .event-card').forEach(card => {
+    card.style.display = (!type || card.dataset.type === type) ? '' : 'none';
   });
 }
 
@@ -493,8 +515,16 @@ function needsRegistration(ev) {
   return ev.registration !== false;
 }
 
+function hasEventDate(ev) {
+  return Boolean(ev.day && ev.month);
+}
+
+function eventDateText(ev) {
+  return hasEventDate(ev) ? `${ev.day} ${ev.month} ${ev.year || ''}`.trim() : 'Date à venir';
+}
+
 function eventLabel(ev) {
-  return `${ev.title} (${ev.day} ${ev.month} ${ev.year})`;
+  return hasEventDate(ev) ? `${ev.title} (${eventDateText(ev)})` : ev.title;
 }
 
 function openInscription(eventId) {
