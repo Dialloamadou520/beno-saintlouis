@@ -463,7 +463,9 @@
     <div class="lightbox" id="lightbox" onclick="closeLightbox()">
       <div class="lightbox-content">
         <button class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
-        <div class="lightbox-img-placeholder"><i class="fas fa-image"></i><p id="lightboxCaption"></p></div>
+        <img id="lightboxImg" class="lightbox-photo" alt="" hidden onclick="event.stopPropagation()" />
+        <div class="lightbox-img-placeholder"><i class="fas fa-image"></i></div>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
       </div>
     </div>
   </section>

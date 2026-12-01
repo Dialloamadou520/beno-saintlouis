@@ -148,6 +148,20 @@ function getData(key, defaults) {
   } catch { return defaults; }
 }
 
+function safeUrl(url) {
+  return String(url || '').trim().replace(/["'()<>\\\s]/g, c => encodeURIComponent(c));
+}
+
+function photoOr(photo, iconClass, alt) {
+  return photo
+    ? `<img src="${safeUrl(photo)}" alt="${String(alt || '').replace(/"/g, '&quot;')}" loading="lazy">`
+    : `<i class="${iconClass}"></i>`;
+}
+
+function photoBg(photo) {
+  return photo ? ` style="background-image:linear-gradient(rgba(11,19,48,0.25),rgba(11,19,48,0.7)),url('${safeUrl(photo)}')"` : '';
+}
+
 function fmtDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr + 'T00:00:00');
@@ -230,7 +244,7 @@ function renderBureau() {
       ].join('');
       presEl.innerHTML = `
         <div class="president-featured">
-          <div class="member-photo-large"><i class="fas fa-user"></i></div>
+          <div class="member-photo-large">${photoOr(president.photo, 'fas fa-user', president.name)}</div>
           <div class="president-details">
             <span class="role-badge ${getRoleBadge(president.role)}">${president.role}</span>
             <h2>${president.name}</h2>
@@ -248,7 +262,7 @@ function renderBureau() {
   if (gridEl) {
     gridEl.innerHTML = others.map(m => `
       <div class="team-card">
-        <div class="member-photo"><i class="fas fa-user"></i></div>
+        <div class="member-photo">${photoOr(m.photo, 'fas fa-user', m.name)}</div>
         <span class="role-badge ${getRoleBadge(m.role)}">${m.role}</span>
         <h3>${m.name}</h3>
         <p class="member-filiere"><i class="fas fa-graduation-cap"></i> ${m.filiere}</p>
@@ -282,7 +296,7 @@ function renderClubs() {
     const acts = c.activities ? c.activities.split(',').map(a => `<span>${a.trim()}</span>`).join('') : '';
     return `
       <div class="club-card">
-        <div class="club-header" style="background:${bg}">
+        <div class="club-header${c.photo ? ' has-photo' : ''}"${c.photo ? photoBg(c.photo) : ` style="background:${bg}"`}>
           <i class="${c.icon}"></i>
         </div>
         <div class="club-body">
@@ -308,7 +322,7 @@ function renderAllEvents() {
   }
   el.innerHTML = events.map(ev => `
     <div class="event-card ${ev.featured ? 'featured-event' : ''}">
-      <div class="event-card-header event-color-${ev.color}">
+      <div class="event-card-header event-color-${ev.color}${ev.photo ? ' has-photo' : ''}"${photoBg(ev.photo)}>
         <div class="event-card-date"><span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span></div>
         <span class="event-type-badge">${ev.type}</span>
       </div>
@@ -435,6 +449,12 @@ function showForm(formId, tab) {
 // ============================================================
 function openLightbox(item) {
   const caption = item.querySelector('.gallery-overlay span')?.textContent || '';
+  const photo = item.querySelector('.gallery-placeholder img');
+  const img = document.getElementById('lightboxImg');
+  const placeholder = document.querySelector('.lightbox-img-placeholder');
+  img.hidden = !photo;
+  placeholder.hidden = !!photo;
+  if (photo) { img.src = photo.currentSrc || photo.src; img.alt = photo.alt || caption; }
   document.getElementById('lightboxCaption').textContent = caption;
   document.getElementById('lightbox').classList.add('open');
   document.body.style.overflow = 'hidden';
