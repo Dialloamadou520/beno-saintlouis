@@ -156,6 +156,13 @@ function isWhatsappLink(url) {
   return /^https:\/\/(chat\.whatsapp\.com|wa\.me|(www\.)?whatsapp\.com)\/.+/.test(String(url || '').trim());
 }
 
+function whatsappLabel(url) {
+  const u = String(url || '').trim();
+  if (/^https:\/\/chat\.whatsapp\.com\//.test(u)) return 'Groupe WhatsApp';
+  if (/^https:\/\/(www\.)?whatsapp\.com\/channel\//.test(u)) return 'Chaîne WhatsApp';
+  return 'Contacter sur WhatsApp';
+}
+
 function photoOr(photo, iconClass, alt) {
   return photo
     ? `<img src="${safeUrl(photo)}" alt="${String(alt || '').replace(/"/g, '&quot;')}" loading="lazy">`
@@ -310,7 +317,7 @@ function renderClubs() {
           <div class="club-activities">${acts}</div>
           <div class="club-actions">
             ${isWhatsappLink(c.whatsapp) ? `<a class="btn btn-whatsapp btn-full" href="${safeUrl(c.whatsapp)}" target="_blank" rel="noopener noreferrer">
-              <i class="fab fa-whatsapp"></i> Groupe WhatsApp
+              <i class="fab fa-whatsapp"></i> ${whatsappLabel(c.whatsapp)}
             </a>` : ''}
             <button class="btn btn-primary btn-full" onclick="showPage('formulaires')">
               <i class="fas fa-plus"></i> Rejoindre le club
