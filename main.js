@@ -152,6 +152,10 @@ function safeUrl(url) {
   return String(url || '').trim().replace(/["'()<>\\\s]/g, c => encodeURIComponent(c));
 }
 
+function isWhatsappLink(url) {
+  return /^https:\/\/(chat\.whatsapp\.com|wa\.me|(www\.)?whatsapp\.com)\/.+/.test(String(url || '').trim());
+}
+
 function photoOr(photo, iconClass, alt) {
   return photo
     ? `<img src="${safeUrl(photo)}" alt="${String(alt || '').replace(/"/g, '&quot;')}" loading="lazy">`
@@ -304,9 +308,14 @@ function renderClubs() {
           <p class="club-resp"><i class="fas fa-user-circle"></i> Responsable : ${c.responsible}</p>
           <p>${c.description}</p>
           <div class="club-activities">${acts}</div>
-          <button class="btn btn-primary btn-full" onclick="showPage('formulaires')">
-            <i class="fas fa-plus"></i> Rejoindre le club
-          </button>
+          <div class="club-actions">
+            ${isWhatsappLink(c.whatsapp) ? `<a class="btn btn-whatsapp btn-full" href="${safeUrl(c.whatsapp)}" target="_blank" rel="noopener noreferrer">
+              <i class="fab fa-whatsapp"></i> Groupe WhatsApp
+            </a>` : ''}
+            <button class="btn btn-primary btn-full" onclick="showPage('formulaires')">
+              <i class="fas fa-plus"></i> Rejoindre le club
+            </button>
+          </div>
         </div>
       </div>`;
   }).join('');

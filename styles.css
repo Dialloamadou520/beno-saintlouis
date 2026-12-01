@@ -889,6 +889,14 @@ textarea { resize: vertical; }
   color: var(--gray-700);
 }
 
+.club-actions { display: flex; flex-direction: column; gap: 10px; }
+.btn-whatsapp {
+  background: #25d366;
+  color: white;
+  justify-content: center;
+}
+.btn-whatsapp:hover { background: #1ebe5b; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,211,102,0.35); }
+
 /* ============================================================
    GALLERY PAGE
    ============================================================ */

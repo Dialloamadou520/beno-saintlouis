@@ -872,6 +872,11 @@ function clubsForm(item = {}) {
         <input type="text" id="f_activities" value="${escape(item.activities || '')}" placeholder="Hackathons, Coding sessions, Projets web" maxlength="150">
         <div class="form-hint">Ex : Football, Basketball, Tournois</div>
       </div>
+      <div class="form-group">
+        <label><i class="fab fa-whatsapp" style="color:#25d366"></i> Lien du groupe WhatsApp <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
+        <input type="url" id="f_whatsapp" value="${escape(item.whatsapp || '')}" placeholder="https://chat.whatsapp.com/..." maxlength="200" pattern="https://(chat\\.whatsapp\\.com|wa\\.me|(www\\.)?whatsapp\\.com)/.+" title="Lien WhatsApp commençant par https://chat.whatsapp.com/ ou https://wa.me/">
+        <div class="form-hint">Dans WhatsApp : infos du groupe → Inviter via un lien → Copier le lien. Un bouton « Groupe WhatsApp » s'affiche alors sur la page Clubs.</div>
+      </div>
       ${photoField(item, 'images/clubs/club-numerique.jpg')}
       <div class="form-group">
         <label>Icône</label>
@@ -904,6 +909,7 @@ function saveClubItem(e) {
     activities:  document.getElementById('f_activities').value.trim(),
     icon:        document.getElementById('f_icon').value || 'fas fa-users',
     photo:       document.getElementById('f_photo').value.trim(),
+    whatsapp:    document.getElementById('f_whatsapp').value.trim(),
     color
   };
   let clubs = getData(KEYS.clubs, DEFAULT_CLUBS);
