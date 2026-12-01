@@ -1112,7 +1112,8 @@ function renderInscriptions() {
     <tr>
       <td style="white-space:nowrap">${new Date(i.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
       <td><strong>${escape(i.prenom)} ${escape(i.nom)}</strong>${i.message ? `<div class="inscrit-msg" title="${escape(i.message)}">${escape(i.message)}</div>` : ''}</td>
-      <td><a href="mailto:${escape(i.email)}">${escape(i.email)}</a>${i.telephone ? `<br><a href="tel:${escape(i.telephone)}">${escape(i.telephone)}</a>` : ''}</td>
+      <td style="white-space:nowrap">${i.telephone ? `<a href="tel:${escape(i.telephone)}">${escape(i.telephone)}</a>` : '—'}</td>
+      <td><a href="mailto:${escape(i.email)}">${escape(i.email)}</a></td>
       <td>${escape(i.filiere || '—')}${i.niveau ? `<br><span class="inscrit-niveau">${escape(i.niveau)}</span>` : ''}</td>
       <td><span class="badge ${i.type === 'club' ? 'badge-formation' : 'badge-event'}">${i.type === 'club' ? 'Club' : 'Événement'}</span><br>${escape(i.activite)}</td>
       <td><div class="action-btns"><button class="btn-del" onclick="deleteInscription(${Number(i.id)})" title="Supprimer"><i class="fas fa-trash"></i></button></div></td>

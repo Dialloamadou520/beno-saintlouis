@@ -778,8 +778,8 @@
                 <input type="email" name="email" placeholder="votre@email.com" required maxlength="200" />
               </div>
               <div class="form-group">
-                <label>Téléphone</label>
-                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" maxlength="40" />
+                <label>Téléphone *</label>
+                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" required maxlength="40" pattern="[+]?[0-9 .]{7,30}" title="Numéro de téléphone, ex. +221 77 123 45 67" />
               </div>
             </div>
             <div class="form-row">
@@ -859,7 +859,7 @@
               </div>
               <div class="form-group">
                 <label>Téléphone *</label>
-                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" required maxlength="40" />
+                <input type="tel" name="telephone" placeholder="+221 XX XXX XX XX" required maxlength="40" pattern="[+]?[0-9 .]{7,30}" title="Numéro de téléphone, ex. +221 77 123 45 67" />
               </div>
             </div>
             <div class="form-group">
