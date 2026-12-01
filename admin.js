@@ -595,6 +595,11 @@ function eventsForm(item = {}) {
         <label>Description *</label>
         <textarea id="f_desc" rows="4" placeholder="Description complète de l'événement..." required>${item.description || ''}</textarea>
       </div>
+      <div class="form-group">
+        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
+        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/activites/journee-integration.jpg" maxlength="300">
+        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
+      </div>
       <label class="checkbox-row">
         <input type="checkbox" id="f_featured" ${item.featured ? 'checked' : ''}>
         <span>Mettre à la une (affiché en grand sur la page Événements)</span>
@@ -624,6 +629,7 @@ function saveEventItem(e) {
     audience:    document.getElementById('f_audience').value.trim(),
     description: document.getElementById('f_desc').value.trim(),
     featured:    document.getElementById('f_featured').checked,
+    photo:       document.getElementById('f_photo').value.trim(),
     color
   };
   let events = getData(KEYS.events, DEFAULT_EVENTS);
@@ -706,6 +712,11 @@ function bureauForm(item = {}) {
           <input type="url" id="f_linkedin" value="${escape(item.linkedin||'')}" placeholder="https://linkedin.com/in/...">
         </div>
       </div>
+      <div class="form-group">
+        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
+        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/membres/prenom-nom.jpg" maxlength="300">
+        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
+      </div>
       <label class="checkbox-row">
         <input type="checkbox" id="f_featured" ${item.featured?'checked':''}>
         <span>⭐ Afficher en tant que Président (mis en vedette en haut de page)</span>
@@ -741,7 +752,8 @@ function saveMemberItem(e) {
     facebook:    document.getElementById('f_facebook').value.trim(),
     twitter:     document.getElementById('f_twitter').value.trim(),
     linkedin:    document.getElementById('f_linkedin').value.trim(),
-    featured:    document.getElementById('f_featured').checked
+    featured:    document.getElementById('f_featured').checked,
+    photo:       document.getElementById('f_photo').value.trim()
   };
   let members = getData(KEYS.members, DEFAULT_MEMBERS);
   // Un seul président à la fois
@@ -796,6 +808,11 @@ function clubsForm(item = {}) {
         <div class="form-hint">Ex : Football, Basketball, Tournois</div>
       </div>
       <div class="form-group">
+        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
+        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/clubs/club-numerique.jpg" maxlength="300">
+        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
+      </div>
+      <div class="form-group">
         <label>Icône</label>
         <input type="hidden" id="f_icon" value="${item.icon || 'fas fa-users'}">
         <div class="icon-picker">${iconPicker}</div>
@@ -825,6 +842,7 @@ function saveClubItem(e) {
     description: document.getElementById('f_desc').value.trim(),
     activities:  document.getElementById('f_activities').value.trim(),
     icon:        document.getElementById('f_icon').value || 'fas fa-users',
+    photo:       document.getElementById('f_photo').value.trim(),
     color
   };
   let clubs = getData(KEYS.clubs, DEFAULT_CLUBS);
