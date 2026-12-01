@@ -81,7 +81,14 @@ const DEFAULT_EVENTS = [
 function getData(key, defaults) {
   try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : defaults; } catch { return defaults; }
 }
-function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function saveData(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (err) {
+    adminToast('Espace de stockage plein : retirez ou réduisez certaines photos.', 'error');
+    throw err;
+  }
+}
 function genId() { return Date.now() + Math.floor(Math.random() * 1000); }
 function fmtDate(d) {
   if (!d) return '';
@@ -90,6 +97,72 @@ function fmtDate(d) {
 }
 function escape(str) {
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// PHOTOS (import depuis la galerie / l'ordinateur)
+// ============================================================
+const PHOTO_MAX_SIDE = 800;
+const PHOTO_MAX_CHARS = 350000;
+
+function photoField(item, placeholder) {
+  const photo = item.photo || '';
+  const isUpload = photo.startsWith('data:');
+  return `
+      <div class="form-group">
+        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
+        <input type="hidden" id="f_photo" value="${escape(photo)}">
+        <div class="photo-field">
+          <div class="photo-preview" id="photoPreview">${photo ? `<img src="${escape(photo)}" alt="Aperçu">` : '<i class="fas fa-image"></i>'}</div>
+          <div class="photo-actions">
+            <label class="btn-photo">
+              <i class="fas fa-upload"></i> Importer une photo
+              <input type="file" accept="image/*" onchange="handlePhotoFile(this)" hidden>
+            </label>
+            <button type="button" class="btn-photo-remove" id="photoRemove" onclick="setPhoto('')" ${photo ? '' : 'hidden'}><i class="fas fa-trash"></i> Retirer</button>
+          </div>
+        </div>
+        <input type="text" id="f_photo_url" value="${isUpload ? '' : escape(photo)}" placeholder="ou collez un lien : ${placeholder}" maxlength="300" oninput="setPhoto(this.value.trim(), true)" style="margin-top:10px">
+        <div class="form-hint">Depuis la galerie du téléphone ou les fichiers de l'ordinateur. La photo est réduite automatiquement. Sans photo, l'icône est affichée.</div>
+      </div>`;
+}
+
+function setPhoto(value, fromUrl = false) {
+  document.getElementById('f_photo').value = value;
+  if (!fromUrl) document.getElementById('f_photo_url').value = '';
+  const preview = document.getElementById('photoPreview');
+  preview.innerHTML = value ? `<img src="${escape(value)}" alt="Aperçu">` : '<i class="fas fa-image"></i>';
+  document.getElementById('photoRemove').hidden = !value;
+}
+
+function handlePhotoFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { adminToast('Choisissez un fichier image.', 'error'); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    let quality = 0.82;
+    let data = canvas.toDataURL('image/jpeg', quality);
+    while (data.length > PHOTO_MAX_CHARS && quality > 0.4) {
+      quality -= 0.1;
+      data = canvas.toDataURL('image/jpeg', quality);
+    }
+    setPhoto(data);
+    adminToast('✓ Photo importée', 'success');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); adminToast('Impossible de lire cette image.', 'error'); };
+  img.src = url;
 }
 
 // ============================================================
@@ -595,11 +668,7 @@ function eventsForm(item = {}) {
         <label>Description *</label>
         <textarea id="f_desc" rows="4" placeholder="Description complète de l'événement..." required>${item.description || ''}</textarea>
       </div>
-      <div class="form-group">
-        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
-        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/activites/journee-integration.jpg" maxlength="300">
-        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
-      </div>
+      ${photoField(item, 'images/activites/journee-integration.jpg')}
       <label class="checkbox-row">
         <input type="checkbox" id="f_featured" ${item.featured ? 'checked' : ''}>
         <span>Mettre à la une (affiché en grand sur la page Événements)</span>
@@ -712,11 +781,7 @@ function bureauForm(item = {}) {
           <input type="url" id="f_linkedin" value="${escape(item.linkedin||'')}" placeholder="https://linkedin.com/in/...">
         </div>
       </div>
-      <div class="form-group">
-        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
-        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/membres/prenom-nom.jpg" maxlength="300">
-        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
-      </div>
+      ${photoField(item, 'images/membres/prenom-nom.jpg')}
       <label class="checkbox-row">
         <input type="checkbox" id="f_featured" ${item.featured?'checked':''}>
         <span>⭐ Afficher en tant que Président (mis en vedette en haut de page)</span>
@@ -807,11 +872,7 @@ function clubsForm(item = {}) {
         <input type="text" id="f_activities" value="${escape(item.activities || '')}" placeholder="Hackathons, Coding sessions, Projets web" maxlength="150">
         <div class="form-hint">Ex : Football, Basketball, Tournois</div>
       </div>
-      <div class="form-group">
-        <label><i class="fas fa-image"></i> Photo <span style="font-weight:400;color:#6b7280">(facultatif)</span></label>
-        <input type="text" id="f_photo" value="${escape(item.photo || '')}" placeholder="images/clubs/club-numerique.jpg" maxlength="300">
-        <div class="form-hint">Lien d'une image en ligne ou chemin d'une photo du site. Sans photo, l'icône est affichée.</div>
-      </div>
+      ${photoField(item, 'images/clubs/club-numerique.jpg')}
       <div class="form-group">
         <label>Icône</label>
         <input type="hidden" id="f_icon" value="${item.icon || 'fas fa-users'}">
