@@ -289,13 +289,6 @@ textarea { resize: vertical; }
   max-width: 640px;
   text-shadow: 0 2px 12px rgba(0,0,0,0.35);
 }
-.hero-logo {
-  width: 104px; height: 104px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin: 0 0 24px;
-  box-shadow: 0 0 0 6px rgba(255,255,255,0.12), 0 12px 40px rgba(0,0,0,0.35);
-}
 .hero-badge {
   display: inline-flex;
   align-items: center;
@@ -1369,7 +1362,6 @@ textarea { resize: vertical; }
   .hero-inner { padding-top: 56px; }
   .hero-content { margin: 0 auto; }
   .hero-bg::before { background: linear-gradient(180deg, rgba(11,19,48,0.7) 0%, rgba(11,19,48,0.6) 50%, rgba(11,19,48,0.85) 100%); }
-  .hero-logo { margin-left: auto; margin-right: auto; }
   .hero-subtitle { margin-left: auto; margin-right: auto; }
   .hero-actions { justify-content: center; }
   .hero-scroll-hint { display: none; }
@@ -1405,7 +1397,6 @@ textarea { resize: vertical; }
     background-image: image-set(url('hero-eno-saint-louis-sm.webp') type('image/webp'), url('hero-eno-saint-louis-sm.jpg') type('image/jpeg'));
     background-position: 30% center;
   }
-  .hero-logo { width: 84px; height: 84px; margin-bottom: 20px; }
   .hero-title { font-size: 2rem; }
   .hero-subtitle { font-size: 1rem; }
   .hero-actions { flex-direction: column; align-items: center; }
@@ -1477,7 +1468,6 @@ textarea { resize: vertical; }
 
 /* ===== Hero : ajustements d'affichage ===== */
 .hero-content { max-width: 720px; }
-.hero-logo { width: 88px; height: 88px; box-shadow: 0 0 0 4px rgba(255,255,255,0.9), 0 0 0 10px rgba(255,255,255,0.14), 0 16px 40px rgba(0,0,0,0.4); }
 .hero-title { font-size: clamp(2.4rem, 4.6vw, 3.8rem); margin-bottom: 20px; }
 .hero-title span { position: relative; padding-left: 18px; }
 .hero-title span::before {
@@ -1499,7 +1489,6 @@ textarea { resize: vertical; }
 }
 @media (max-width: 768px) {
   .hero-bg::before { background: linear-gradient(180deg, rgba(11,19,48,0.72) 0%, rgba(11,19,48,0.5) 45%, rgba(11,19,48,0.88) 100%); }
-  .hero-logo { width: 76px; height: 76px; }
   .hero-title { font-size: 2.1rem; margin-bottom: 16px; }
   .hero-subtitle { margin-bottom: 28px; }
   .hero-actions { gap: 10px; }
