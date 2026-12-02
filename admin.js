@@ -35,8 +35,8 @@ const DEFAULT_NEWS = [
     id: 4, color: 4, category: 'info', date: '2025-03-28',
     photo: 'images/actualites/examens.jpg',
     title: 'Calendrier des examens du 2ème semestre',
-    excerpt: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible.',
-    content: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible. Consultez les dates et salles d\'examen pour votre filière sur le tableau d\'affichage ou auprès du bureau des étudiants.'
+    excerpt: 'Le calendrier officiel des examens du deuxième semestre 2026-2027 est disponible.',
+    content: 'Le calendrier officiel des examens du deuxième semestre 2026-2027 est disponible. Consultez les dates et salles d\'examen pour votre filière sur le tableau d\'affichage ou auprès du bureau des étudiants.'
   },
   {
     id: 5, color: 5, category: 'annonce', date: '2025-03-25',
