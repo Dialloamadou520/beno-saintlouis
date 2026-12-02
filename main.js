@@ -299,10 +299,12 @@ function renderBureau() {
     gridEl.innerHTML = others.map(m => `
       <div class="team-card">
         <div class="member-photo">${photoOr(m.photo, 'fas fa-user', m.name)}</div>
-        <span class="role-badge ${getRoleBadge(m.role)}">${m.role}</span>
-        <h3>${m.name}</h3>
-        <p class="member-filiere"><i class="fas fa-graduation-cap"></i> ${m.filiere}</p>
-        <p>${m.description}</p>
+        <div class="team-card-body">
+          <span class="role-badge ${getRoleBadge(m.role)}">${m.role}</span>
+          <h3>${m.name}</h3>
+          <p class="member-filiere"><i class="fas fa-graduation-cap"></i> ${m.filiere}</p>
+          <p>${m.description}</p>
+        </div>
       </div>`).join('');
   }
 }
