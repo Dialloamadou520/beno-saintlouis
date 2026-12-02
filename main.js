@@ -56,7 +56,7 @@ const DEFAULT_EVENTS = [
     title: 'Hackathon BENO_SL', type: 'Hackathon',
     photo: 'images/activites/hackathon.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
+    time: '', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
     description: 'Des équipes d\'étudiants de toutes les filières relèvent un défi numérique en temps limité : idée, prototype et présentation devant un jury.'
   },
   {
@@ -64,7 +64,7 @@ const DEFAULT_EVENTS = [
     title: 'Débattons', type: 'Débat',
     photo: 'images/activites/debat.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Des débats entre étudiants sur des sujets d\'actualité, de société et de la vie universitaire.'
   },
   {
@@ -72,7 +72,7 @@ const DEFAULT_EVENTS = [
     title: 'Génie en herbe', type: 'Culture générale',
     photo: 'images/activites/genie-en-herbe.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Un jeu de questions-réponses de culture générale où les équipes des filières s\'affrontent.'
   },
   {
@@ -80,7 +80,7 @@ const DEFAULT_EVENTS = [
     title: 'Concours d\'éloquence', type: 'Éloquence',
     photo: 'images/activites/eloquence.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Les étudiants prennent la parole devant le public et un jury pour convaincre et émouvoir.'
   },
   {
@@ -88,7 +88,7 @@ const DEFAULT_EVENTS = [
     title: 'Tournoi inter-filières de football et de handball', type: 'Sportif',
     photo: 'images/activites/tournoi.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Terrain sportif', audience: 'Équipes des filières',
+    time: '', location: 'Terrain sportif', audience: 'Équipes des filières',
     description: 'Les filières de l\'ENO s\'affrontent dans un tournoi de football et de handball.'
   },
   {
@@ -96,7 +96,7 @@ const DEFAULT_EVENTS = [
     title: 'Soirée ciné', type: 'Loisirs',
     photo: 'images/activites/soiree-cine.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Une projection de film entre étudiants, suivie d\'un moment d\'échange.'
   }
 ];
@@ -219,12 +219,17 @@ function renderHomeEvents() {
   const events = getData('benosl_events', DEFAULT_EVENTS).slice(0, 3);
   el.innerHTML = events.map(ev => `
     <div class="event-item">
-      <div class="event-date-box">${hasEventDate(ev)
-        ? `<span class="event-day">${ev.day}</span><span class="event-month">${ev.month}</span>`
-        : `<span class="event-day"><i class="fas fa-calendar-alt"></i></span><span class="event-month">À VENIR</span>`}</div>
+      ${hasEventDate(ev)
+        ? `<div class="event-date-box"><span class="event-day">${ev.day}</span><span class="event-month">${ev.month}</span></div>`
+        : ev.photo
+          ? `<div class="event-date-box event-thumb" style="background-image:url('${safeUrl(ev.photo)}')"></div>`
+          : `<div class="event-date-box"><i class="fas fa-star"></i></div>`}
       <div class="event-info">
         <h3>${ev.title}</h3>
-        <div class="event-meta"><i class="fas fa-clock"></i> ${ev.time} &nbsp;|&nbsp; <i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
+        <div class="event-meta">${[
+          ev.time ? `<i class="fas fa-clock"></i> ${ev.time}` : '',
+          ev.location ? `<i class="fas fa-map-marker-alt"></i> ${ev.location}` : ''
+        ].filter(Boolean).join(' &nbsp;|&nbsp; ')}</div>
         <p>${ev.description}</p>
       </div>
       ${needsRegistration(ev)
@@ -365,15 +370,15 @@ function renderAllEvents() {
   el.innerHTML = events.map(ev => `
     <div class="event-card ${ev.featured ? 'featured-event' : ''}" data-type="${escapeAttr(ev.type || '')}">
       <div class="event-card-header event-color-${ev.color}${ev.photo ? ' has-photo' : ''}"${photoBg(ev.photo)}>
-        <div class="event-card-date">${hasEventDate(ev)
-          ? `<span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span>`
-          : `<span class="big-day"><i class="fas fa-calendar-alt"></i></span><span class="big-month">DATE À VENIR</span>`}</div>
+        ${hasEventDate(ev)
+          ? `<div class="event-card-date"><span class="big-day">${ev.day}</span><span class="big-month">${ev.month} ${ev.year}</span></div>`
+          : ''}
         <span class="event-type-badge">${ev.type}</span>
       </div>
       <div class="event-card-body">
         ${ev.featured ? `<h2>${ev.title}</h2>` : `<h3>${ev.title}</h3>`}
         <div class="event-details">
-          <div><i class="fas fa-clock"></i> ${ev.time}</div>
+          ${ev.time ? `<div><i class="fas fa-clock"></i> ${ev.time}</div>` : ''}
           <div><i class="fas fa-map-marker-alt"></i> ${ev.location}</div>
           ${ev.audience ? `<div><i class="fas fa-users"></i> ${ev.audience}</div>` : ''}
         </div>
@@ -532,7 +537,7 @@ function hasEventDate(ev) {
 }
 
 function eventDateText(ev) {
-  return hasEventDate(ev) ? `${ev.day} ${ev.month} ${ev.year || ''}`.trim() : 'Date à venir';
+  return hasEventDate(ev) ? `${ev.day} ${ev.month} ${ev.year || ''}`.trim() : '';
 }
 
 function eventLabel(ev) {
