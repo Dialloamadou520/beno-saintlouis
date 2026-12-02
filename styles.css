@@ -559,6 +559,24 @@ textarea { resize: vertical; }
 .page-hero-purple { background: linear-gradient(135deg, #0b1330 0%, #4c1d95 55%, #7c3aed 100%); }
 .page-hero-dark { background: linear-gradient(135deg, #0b1330 0%, #1e293b 60%, #1e3a8a 100%); }
 
+/* Bannières photo (illustrations) */
+.page-hero-blue   { --tint: 30, 58, 138; }
+.page-hero-green  { --tint: 20, 83, 45; }
+.page-hero-orange { --tint: 124, 45, 18; }
+.page-hero-purple { --tint: 76, 29, 149; }
+.page-hero-dark   { --tint: 30, 41, 59; }
+.page-hero.has-photo {
+  padding: 120px 24px;
+  background:
+    linear-gradient(180deg, rgba(11, 19, 48, 0.55) 0%, rgba(11, 19, 48, 0.25) 45%, rgba(11, 19, 48, 0.7) 100%),
+    linear-gradient(135deg, rgba(11, 19, 48, 0.75) 0%, rgba(var(--tint), 0.52) 60%, rgba(var(--tint), 0.32) 100%),
+    var(--hero-img) center / cover no-repeat;
+}
+.page-hero.has-photo::before { opacity: 0.5; }
+.page-hero.has-photo h1,
+.page-hero.has-photo p { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); }
+.page-hero.has-photo p { opacity: 0.95; }
+
 /* ============================================================
    ABOUT PAGE
    ============================================================ */
@@ -1399,6 +1417,7 @@ textarea { resize: vertical; }
   .docs-grid { grid-template-columns: 1fr; }
   .section { padding: 56px 0; }
   .page-hero { padding: 56px 24px; }
+  .page-hero.has-photo { padding: 80px 20px; }
 }
 
 @media (max-width: 480px) {
