@@ -1447,3 +1447,6 @@ textarea { resize: vertical; }
   .hero-actions { gap: 10px; }
   .hero-actions .btn { padding: 13px 18px; }
 }
+
+.card-img.has-photo, .article-img.has-photo { background-size: cover; background-position: center; }
+.card-img.has-photo::after, .article-img.has-photo::after { display: none; }
