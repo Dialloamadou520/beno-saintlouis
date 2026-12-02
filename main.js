@@ -11,7 +11,7 @@ const DEFAULT_NEWS = [
     photo: 'images/actualites/reunion.jpg',
     title: 'Réunion générale des étudiants — Convocation officielle',
     excerpt: 'Le bureau des étudiants vous convie à une réunion générale pour discuter des projets du semestre.',
-    content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 dans l\'amphithéâtre A. Ordre du jour : présentation des activités du semestre, élection des délégués de promotion, questions diverses.\n\nLa présence de tous les étudiants est fortement recommandée.'
+    content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 à l\'Amphi. Ordre du jour : présentation des activités du semestre, élection des délégués de promotion, questions diverses.\n\nLa présence de tous les étudiants est fortement recommandée.'
   },
   {
     id: 2, color: 2, category: 'opportunite', date: '2025-04-05',
@@ -56,7 +56,7 @@ const DEFAULT_EVENTS = [
     title: 'Hackathon BENO_SL', type: 'Hackathon',
     photo: 'images/activites/hackathon.jpg',
     day: '', month: '', year: '',
-    time: '', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
+    time: '', location: 'Open A', audience: 'Tous les étudiants, toutes filières',
     description: 'Des équipes d\'étudiants de toutes les filières relèvent un défi numérique en temps limité : idée, prototype et présentation devant un jury.'
   },
   {
@@ -64,7 +64,7 @@ const DEFAULT_EVENTS = [
     title: 'Débattons', type: 'Débat',
     photo: 'images/activites/debat.jpg',
     day: '', month: '', year: '',
-    time: '', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Amphi', audience: '',
     description: 'Des débats entre étudiants sur des sujets d\'actualité, de société et de la vie universitaire.'
   },
   {
@@ -72,7 +72,7 @@ const DEFAULT_EVENTS = [
     title: 'Génie en herbe', type: 'Culture générale',
     photo: 'images/activites/genie-en-herbe.jpg',
     day: '', month: '', year: '',
-    time: '', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Amphi', audience: '',
     description: 'Un jeu de questions-réponses de culture générale où les équipes des filières s\'affrontent.'
   },
   {
@@ -80,7 +80,7 @@ const DEFAULT_EVENTS = [
     title: 'Concours d\'éloquence', type: 'Éloquence',
     photo: 'images/activites/eloquence.jpg',
     day: '', month: '', year: '',
-    time: '', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Amphi', audience: '',
     description: 'Les étudiants prennent la parole devant le public et un jury pour convaincre et émouvoir.'
   },
   {
@@ -96,7 +96,7 @@ const DEFAULT_EVENTS = [
     title: 'Soirée ciné', type: 'Loisirs',
     photo: 'images/activites/soiree-cine.jpg',
     day: '', month: '', year: '',
-    time: '', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Amphi', audience: '',
     description: 'Une projection de film entre étudiants, suivie d\'un moment d\'échange.'
   }
 ];
