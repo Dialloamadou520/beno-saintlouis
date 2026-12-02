@@ -157,10 +157,17 @@ const DEFAULT_EVENTS = [
 // ============================================================
 // UTILITAIRES
 // ============================================================
+// Actualités et membres du bureau : publiés dans Supabase (visibles par tous)
+const REMOTE_KINDS = { benosl_news: 'news', benosl_members: 'members' };
+const remoteCache = {};
+let benoRole = 'editeur';
+
 function getData(key, defaults) {
+  if (remoteCache[key]) return JSON.parse(JSON.stringify(remoteCache[key]));
   try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : defaults; } catch { return defaults; }
 }
 function saveData(key, data) {
+  if (REMOTE_KINDS[key] && sb) { pushRemote(key, data); return; }
   try {
     localStorage.setItem(key, JSON.stringify(data));
   } catch (err) {
@@ -281,11 +288,74 @@ async function checkIsAdmin() {
   return !error && data === true;
 }
 
+async function loadRemote() {
+  const { data, error } = await sb.from('beno_contenus').select('kind, id, data');
+  if (error) { adminToast('Impossible de charger les contenus publiés.', 'error'); return; }
+  for (const [key, kind] of Object.entries(REMOTE_KINDS)) {
+    const items = data.filter(r => r.kind === kind).map(r => r.data);
+    if (kind === 'news') items.sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
+    if (items.length) {
+      remoteCache[key] = items;
+    } else {
+      const local = getData(key, key === KEYS.news ? DEFAULT_NEWS : DEFAULT_MEMBERS);
+      remoteCache[key] = [];
+      await pushRemote(key, local);
+    }
+  }
+}
+
+async function uploadPhoto(kind, id, dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${kind}/${id}-${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from('beno-photos').upload(path, blob, { contentType: blob.type, upsert: true });
+  if (error) throw error;
+  return sb.storage.from('beno-photos').getPublicUrl(path).data.publicUrl;
+}
+
+async function pushRemote(key, data) {
+  const kind = REMOTE_KINDS[key];
+  const before = remoteCache[key] || [];
+  const items = JSON.parse(JSON.stringify(data));
+  remoteCache[key] = items;
+  const oldById = new Map(before.map(i => [i.id, JSON.stringify(i)]));
+  const changed = items.filter(i => oldById.get(i.id) !== JSON.stringify(i));
+  const removed = before.filter(i => !items.some(d => d.id === i.id)).map(i => i.id);
+  try {
+    for (const item of changed) {
+      if (String(item.photo || '').startsWith('data:')) item.photo = await uploadPhoto(kind, item.id, item.photo);
+    }
+    if (changed.length) {
+      const now = new Date().toISOString();
+      const { error } = await sb.from('beno_contenus')
+        .upsert(changed.map(i => ({ kind, id: i.id, data: i, updated_at: now })));
+      if (error) throw error;
+    }
+    if (removed.length) {
+      const { error } = await sb.from('beno_contenus').delete().eq('kind', kind).in('id', removed);
+      if (error) throw error;
+    }
+  } catch (err) {
+    console.error(err);
+    adminToast('Échec de la publication en ligne. Vérifie ta connexion puis réessaie.', 'error');
+    remoteCache[key] = before;
+    renderNewsTable();
+    renderBureauTable();
+    renderDashboard();
+  }
+}
+
 function enterApp(user) {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('adminApp').style.display = 'flex';
   if (user && user.email) document.getElementById('headerUser').textContent = user.email;
   initApp();
+}
+
+async function loadRole() {
+  const { data } = await sb.rpc('beno_role');
+  benoRole = data === 'super' ? 'super' : 'editeur';
+  document.body.classList.toggle('role-editeur', benoRole !== 'super');
 }
 
 async function logout() {
@@ -317,7 +387,11 @@ function showSection(name, navEl) {
   const sec = document.getElementById('section-' + name);
   if (sec) sec.classList.add('active');
 
-  const titles = { dashboard: 'Tableau de bord', news: 'Actualités', events: 'Événements', clubs: 'Clubs', bureau: 'Le Bureau Exécutif', inscrits: 'Inscrits' };
+  if (benoRole !== 'super' && SUPER_SECTIONS.includes(name)) name = 'dashboard';
+  const sec0 = document.getElementById('section-' + name);
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  if (sec0) sec0.classList.add('active');
+  const titles = { dashboard: 'Tableau de bord', news: 'Actualités', events: 'Événements', clubs: 'Clubs', bureau: 'Le Bureau Exécutif', inscrits: 'Inscrits', admins: 'Admins' };
   document.getElementById('headerTitle').textContent = titles[name] || name;
 
   if (navEl) navEl.classList.add('active');
@@ -332,6 +406,7 @@ function showSection(name, navEl) {
   if (name === 'clubs')     renderClubsTable();
   if (name === 'bureau')    renderBureauTable();
   if (name === 'inscrits')  loadInscriptions();
+  if (name === 'admins')    loadAdmins();
 
   // Fermer sidebar sur mobile
   if (window.innerWidth <= 900) {
@@ -353,11 +428,15 @@ function toggleSidebar() {
 // ============================================================
 // INITIALISATION
 // ============================================================
-function initApp() {
-  if (!localStorage.getItem(KEYS.news))    saveData(KEYS.news,    DEFAULT_NEWS);
+const SUPER_SECTIONS = ['events', 'clubs', 'inscrits', 'admins'];
+
+async function initApp() {
+  if (sb) {
+    await loadRole();
+    await loadRemote();
+  }
   if (!localStorage.getItem(KEYS.events))  saveData(KEYS.events,  DEFAULT_EVENTS);
   if (!localStorage.getItem(KEYS.clubs))   saveData(KEYS.clubs,   DEFAULT_CLUBS);
-  if (!localStorage.getItem(KEYS.members)) saveData(KEYS.members, DEFAULT_MEMBERS);
 
   updateCounts();
   renderDashboard();
@@ -365,7 +444,7 @@ function initApp() {
   renderEventsTable();
   renderClubsTable();
   renderBureauTable();
-  loadInscriptions();
+  if (benoRole === 'super') loadInscriptions();
 }
 
 function updateCounts() {
@@ -885,16 +964,16 @@ function bureauForm(item = {}) {
         <div class="form-row">
           <div class="form-group">
             <label><i class="fab fa-facebook" style="color:#1877f2"></i> Facebook</label>
-            <input type="url" id="f_facebook" value="${escape(item.facebook||'')}" placeholder="https://facebook.com/...">
+            <input type="url" id="f_facebook" value="${item.facebook === '#' ? '' : escape(item.facebook||'')}" placeholder="https://facebook.com/...">
           </div>
           <div class="form-group">
             <label><i class="fab fa-twitter" style="color:#1da1f2"></i> Twitter</label>
-            <input type="url" id="f_twitter" value="${escape(item.twitter||'')}" placeholder="https://twitter.com/...">
+            <input type="url" id="f_twitter" value="${item.twitter === '#' ? '' : escape(item.twitter||'')}" placeholder="https://twitter.com/...">
           </div>
         </div>
         <div class="form-group">
           <label><i class="fab fa-linkedin" style="color:#0077b5"></i> LinkedIn</label>
-          <input type="url" id="f_linkedin" value="${escape(item.linkedin||'')}" placeholder="https://linkedin.com/in/...">
+          <input type="url" id="f_linkedin" value="${item.linkedin === '#' ? '' : escape(item.linkedin||'')}" placeholder="https://linkedin.com/in/...">
         </div>
       </div>
       ${photoField(item, 'images/membres/prenom-nom.jpg')}
@@ -1256,3 +1335,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// ============================================================
+// ADMINS (super admin uniquement)
+// ============================================================
+async function callAdminsFn(body) {
+  const { data, error } = await sb.functions.invoke('beno-admins', { body });
+  if (error) {
+    let msg = 'Action impossible.';
+    try { msg = (await error.context.json()).error || msg; } catch {}
+    throw new Error(msg);
+  }
+  return data;
+}
+
+async function loadAdmins() {
+  const tbody = document.getElementById('adminsTableBody');
+  try {
+    const { admins } = await callAdminsFn({ action: 'list' });
+    tbody.innerHTML = admins.map(a => `
+      <tr>
+        <td>${escape(a.email || '')}</td>
+        <td><span class="role-badge ${a.role}">${a.role === 'super' ? 'Super admin' : 'Éditeur'}</span></td>
+        <td>${fmtDate(String(a.created_at).slice(0, 10))}</td>
+        <td>${a.role === 'super' ? '' : `<button class="btn-del" title="Retirer" onclick="removeAdmin('${escape(a.user_id)}', '${escape(a.email || '')}')"><i class="fas fa-user-minus"></i></button>`}</td>
+      </tr>`).join('');
+  } catch (err) {
+    adminToast(err.message, 'error');
+  }
+}
+
+async function addAdmin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('adminAddBtn');
+  btn.disabled = true;
+  try {
+    const res = await callAdminsFn({
+      action: 'add',
+      email: document.getElementById('newAdminEmail').value.trim(),
+      password: document.getElementById('newAdminPwd').value
+    });
+    adminToast(res.existant
+      ? '✓ Éditeur ajouté. Ce compte existait déjà : il garde son mot de passe actuel.'
+      : '✓ Éditeur ajouté. Donne-lui son e-mail et le mot de passe provisoire.', 'success');
+    e.target.reset();
+    loadAdmins();
+  } catch (err) {
+    adminToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function removeAdmin(userId, email) {
+  if (!confirm(`Retirer ${email} des admins ?`)) return;
+  try {
+    await callAdminsFn({ action: 'remove', user_id: userId });
+    adminToast('Éditeur retiré.', 'success');
+    loadAdmins();
+  } catch (err) {
+    adminToast(err.message, 'error');
+  }
+}

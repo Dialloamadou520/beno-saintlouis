@@ -558,3 +558,12 @@ label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--gray
   .inscrits-filters select { max-width: none; }
 }
 .admin-main { min-width: 0; }
+
+/* Rôles */
+.role-editeur .super-only { display: none !important; }
+.admins-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; padding: 18px; border-bottom: 1px solid #e5e7eb; }
+.admins-form input { padding: 10px 12px; border: 1.5px solid #e5e7eb; border-radius: 10px; font: inherit; min-width: 0; }
+.admins-form input:focus { outline: none; border-color: var(--blue, #1e3a8a); }
+.role-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #e0e7ff; color: #3730a3; }
+.role-badge.super { background: #fef3c7; color: #92400e; }
+@media (max-width: 768px) { .admins-form { grid-template-columns: 1fr; } }

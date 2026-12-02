@@ -69,12 +69,12 @@
           <span>Actualités</span>
           <span class="nav-count" id="navNewsCount">0</span>
         </a>
-        <a href="#" class="nav-item" data-section="events" onclick="showSection('events', this)">
+        <a href="#" class="nav-item super-only" data-section="events" onclick="showSection('events', this)">
           <i class="fas fa-calendar-alt"></i>
           <span>Événements</span>
           <span class="nav-count" id="navEventsCount">0</span>
         </a>
-        <a href="#" class="nav-item" data-section="clubs" onclick="showSection('clubs', this)">
+        <a href="#" class="nav-item super-only" data-section="clubs" onclick="showSection('clubs', this)">
           <i class="fas fa-users"></i>
           <span>Clubs</span>
           <span class="nav-count" id="navClubsCount">0</span>
@@ -85,11 +85,15 @@
           <span class="nav-count" id="navBureauCount">0</span>
         </a>
 
-        <span class="nav-group-label">Participants</span>
-        <a href="#" class="nav-item" data-section="inscrits" onclick="showSection('inscrits', this)">
+        <span class="nav-group-label super-only">Participants</span>
+        <a href="#" class="nav-item super-only" data-section="inscrits" onclick="showSection('inscrits', this)">
           <i class="fas fa-clipboard-list"></i>
           <span>Inscrits</span>
           <span class="nav-count" id="navInscritsCount">0</span>
+        </a>
+        <a href="#" class="nav-item super-only" data-section="admins" onclick="showSection('admins', this)">
+          <i class="fas fa-user-shield"></i>
+          <span>Admins</span>
         </a>
 
         <span class="nav-group-label">Accès</span>
@@ -129,7 +133,7 @@
             </div>
             <i class="fas fa-arrow-right stat-arrow"></i>
           </div>
-          <div class="stat-card green" onclick="showSection('events')">
+          <div class="stat-card green super-only" onclick="showSection('events')">
             <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
             <div class="stat-info">
               <span class="stat-num" id="dashEventsCount">0</span>
@@ -137,7 +141,7 @@
             </div>
             <i class="fas fa-arrow-right stat-arrow"></i>
           </div>
-          <div class="stat-card purple" onclick="showSection('clubs')">
+          <div class="stat-card purple super-only" onclick="showSection('clubs')">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
             <div class="stat-info">
               <span class="stat-num" id="dashClubsCount">0</span>
@@ -165,7 +169,7 @@
             </div>
             <div class="panel-list" id="dashNewsList"></div>
           </div>
-          <div class="dash-panel">
+          <div class="dash-panel super-only">
             <div class="panel-header">
               <h3><i class="fas fa-calendar-alt"></i> Prochains événements</h3>
               <button class="btn-add-sm" onclick="showSection('events');openModal('events')">
@@ -174,7 +178,7 @@
             </div>
             <div class="panel-list" id="dashEventsList"></div>
           </div>
-          <div class="dash-panel">
+          <div class="dash-panel super-only">
             <div class="panel-header">
               <h3><i class="fas fa-users"></i> Clubs étudiants</h3>
               <button class="btn-add-sm" onclick="showSection('clubs');openModal('clubs')">
@@ -393,6 +397,29 @@
               <i class="fas fa-clipboard-list"></i>
               <p id="inscritsEmptyText">Aucune inscription pour le moment.</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMINS ===== -->
+      <section class="admin-section" id="section-admins">
+        <div class="section-bar">
+          <div>
+            <h2><i class="fas fa-user-shield"></i> Admins</h2>
+            <p>Les éditeurs peuvent modifier les membres du bureau et publier des actualités. Leur compte n'a pas accès à l'app ENO.</p>
+          </div>
+        </div>
+        <div class="table-card">
+          <form class="admins-form" onsubmit="addAdmin(event)">
+            <input type="email" id="newAdminEmail" placeholder="E-mail de l'éditeur" required maxlength="200">
+            <input type="text" id="newAdminPwd" placeholder="Mot de passe provisoire (8 caractères min.)" minlength="8" maxlength="72" autocomplete="off">
+            <button type="submit" class="btn-add" id="adminAddBtn"><i class="fas fa-user-plus"></i> Ajouter un éditeur</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>E-mail</th><th>Rôle</th><th>Ajouté le</th><th style="width:90px">Actions</th></tr></thead>
+              <tbody id="adminsTableBody"></tbody>
+            </table>
           </div>
         </div>
       </section>

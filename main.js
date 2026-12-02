@@ -153,7 +153,11 @@ const CAT_LABELS = { annonce: 'Annonce', formation: 'Formation', opportunite: 'O
 // ============================================================
 // HELPERS DONNÉES (localStorage)
 // ============================================================
+// Actualités et membres publiés depuis l'admin (Supabase), prioritaires sur les valeurs par défaut
+const publishedData = {};
+
 function getData(key, defaults) {
+  if (publishedData[key]) return publishedData[key];
   try {
     const s = localStorage.getItem(key);
     return s ? JSON.parse(s) : defaults;
@@ -657,7 +661,24 @@ function initAnimations() {
 // ============================================================
 // INITIALISATION
 // ============================================================
+async function loadPublishedContent() {
+  const sb = window.benoSupabase;
+  if (!sb) return;
+  const { data, error } = await sb.from('beno_contenus').select('kind, id, data');
+  if (error || !data || !data.length) return;
+  const news = data.filter(r => r.kind === 'news').map(r => r.data)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
+  const members = data.filter(r => r.kind === 'members').map(r => r.data);
+  if (news.length) publishedData.benosl_news = news;
+  if (members.length) publishedData.benosl_members = members;
+  renderHomeNews();
+  renderAllNews();
+  renderBureau();
+  setTimeout(initAnimations, 50);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  loadPublishedContent();
   showPage('accueil');
   renderHomeNews();
   renderHomeEvents();
