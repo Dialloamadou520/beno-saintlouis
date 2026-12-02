@@ -1450,3 +1450,5 @@ textarea { resize: vertical; }
 
 .card-img.has-photo, .article-img.has-photo { background-size: cover; background-position: center; }
 .card-img.has-photo::after, .article-img.has-photo::after { display: none; }
+.event-date-box.event-thumb { background-size: cover; background-position: center; }
+.event-date-box > i { font-size: 1.4rem; }

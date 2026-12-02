@@ -107,7 +107,7 @@ const DEFAULT_EVENTS = [
     title: 'Hackathon BENO_SL', type: 'Hackathon',
     photo: 'images/activites/hackathon.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
+    time: '', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
     description: 'Des équipes d\'étudiants de toutes les filières relèvent un défi numérique en temps limité : idée, prototype et présentation devant un jury.'
   },
   {
@@ -115,7 +115,7 @@ const DEFAULT_EVENTS = [
     title: 'Débattons', type: 'Débat',
     photo: 'images/activites/debat.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Des débats entre étudiants sur des sujets d\'actualité, de société et de la vie universitaire.'
   },
   {
@@ -123,7 +123,7 @@ const DEFAULT_EVENTS = [
     title: 'Génie en herbe', type: 'Culture générale',
     photo: 'images/activites/genie-en-herbe.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Un jeu de questions-réponses de culture générale où les équipes des filières s\'affrontent.'
   },
   {
@@ -131,7 +131,7 @@ const DEFAULT_EVENTS = [
     title: 'Concours d\'éloquence', type: 'Éloquence',
     photo: 'images/activites/eloquence.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Les étudiants prennent la parole devant le public et un jury pour convaincre et émouvoir.'
   },
   {
@@ -139,7 +139,7 @@ const DEFAULT_EVENTS = [
     title: 'Tournoi inter-filières de football et de handball', type: 'Sportif',
     photo: 'images/activites/tournoi.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Terrain sportif', audience: 'Équipes des filières',
+    time: '', location: 'Terrain sportif', audience: 'Équipes des filières',
     description: 'Les filières de l\'ENO s\'affrontent dans un tournoi de football et de handball.'
   },
   {
@@ -147,7 +147,7 @@ const DEFAULT_EVENTS = [
     title: 'Soirée ciné', type: 'Loisirs',
     photo: 'images/activites/soiree-cine.jpg',
     day: '', month: '', year: '',
-    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    time: '', location: 'Campus ENO Saint-Louis', audience: '',
     description: 'Une projection de film entre étudiants, suivie d\'un moment d\'échange.'
   }
 ];
@@ -413,7 +413,7 @@ function renderDashboard() {
         <div class="panel-item-dot event"></div>
         <div class="panel-item-text">
           <div class="panel-item-title">${escape(ev.title)}</div>
-          <div class="panel-item-date">${ev.day && ev.month ? `${ev.day} ${ev.month} ${ev.year}` : 'Date à venir'} · ${escape(ev.type)}</div>
+          <div class="panel-item-date">${ev.day && ev.month ? `${ev.day} ${ev.month} ${ev.year} · ` : ''}${escape(ev.type)}</div>
         </div>
         <i class="fas fa-chevron-right" style="color:#d1d5db;font-size:0.75rem"></i>
       </div>`).join('');
@@ -749,7 +749,7 @@ function eventsForm(item = {}) {
         <div class="form-group">
           <label>Mois</label>
           <input type="text" id="f_month" value="${item.month || ''}" placeholder="AVR" maxlength="4">
-          <div class="form-hint">Abréviation : JAN, FEV, MAR, AVR, MAI, JUN, JUL, AOU, SEP, OCT, NOV, DEC. Laisser jour et mois vides pour « Date à venir ».</div>
+          <div class="form-hint">Abréviation : JAN, FEV, MAR, AVR, MAI, JUN, JUL, AOU, SEP, OCT, NOV, DEC. Laisser jour et mois vides si la date n'est pas fixée.</div>
         </div>
       </div>
       <div class="form-row">
@@ -758,8 +758,8 @@ function eventsForm(item = {}) {
           <input type="text" id="f_year" value="${item.year || ''}" placeholder="2026" maxlength="4">
         </div>
         <div class="form-group">
-          <label>Horaire *</label>
-          <input type="text" id="f_time" value="${item.time || ''}" placeholder="9h00 — 17h00" required maxlength="30">
+          <label>Horaire</label>
+          <input type="text" id="f_time" value="${item.time || ''}" placeholder="9h00 — 17h00 (facultatif)" maxlength="30">
         </div>
       </div>
       <div class="form-group">
