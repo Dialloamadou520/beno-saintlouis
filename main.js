@@ -270,6 +270,16 @@ function renderBureau() {
   const president = members.find(m => m.featured);
   const others    = members.filter(m => !m.featured);
 
+  const homePhoto = document.getElementById('homePresidentPhoto');
+  if (homePhoto) {
+    homePhoto.innerHTML = photoOr(president && president.photo, 'fas fa-user-tie', president && president.name);
+    homePhoto.classList.toggle('has-img', !!(president && president.photo));
+  }
+  const homeName = document.getElementById('homePresidentName');
+  if (homeName && president && president.name && !president.name.startsWith('[')) {
+    homeName.textContent = `${president.name}, Président du BENO_SL`;
+  }
+
   const presEl = document.getElementById('presidentFeatured');
   if (presEl) {
     if (president) {
