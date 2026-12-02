@@ -10,12 +10,48 @@ const CAT_CLASSES = { annonce: 'badge-annonce', formation: 'badge-formation', op
 
 // Données par défaut (synchronisées avec main.js)
 const DEFAULT_NEWS = [
-  { id: 1, color: 1, category: 'annonce', date: '2025-04-10', title: 'Réunion générale des étudiants — Convocation officielle', excerpt: 'Le bureau des étudiants vous convie à une réunion générale pour discuter des projets du semestre.', content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 dans l\'amphithéâtre A.' },
-  { id: 2, color: 2, category: 'opportunite', date: '2025-04-05', title: 'Appel à candidatures — Clubs étudiants 2025', excerpt: 'Les inscriptions pour rejoindre les clubs étudiants sont désormais ouvertes.', content: 'Les inscriptions pour rejoindre les clubs étudiants de l\'ENO de Saint-Louis sont désormais ouvertes.' },
-  { id: 3, color: 3, category: 'formation', date: '2025-04-01', title: 'Atelier de développement personnel et leadership', excerpt: 'Un atelier de développement personnel est organisé pour les étudiants volontaires.', content: 'Un atelier interactif sur le leadership et le développement personnel est organisé.' },
-  { id: 4, color: 4, category: 'info', date: '2025-03-28', title: 'Calendrier des examens du 2ème semestre', excerpt: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible.', content: 'Le calendrier officiel des examens est disponible sur le tableau d\'affichage.' },
-  { id: 5, color: 5, category: 'annonce', date: '2025-03-25', title: 'Résultats de la Journée d\'intégration 2025', excerpt: 'La journée d\'intégration des nouveaux étudiants a été un franc succès !', content: 'Plus de 200 étudiants ont participé à la journée d\'intégration.' },
-  { id: 6, color: 6, category: 'opportunite', date: '2025-03-20', title: 'Bourse de mobilité — Université Numérique CHK', excerpt: 'L\'Université Numérique CHK propose des bourses de mobilité pour les étudiants méritants.', content: 'Renseignez-vous auprès du bureau des étudiants.' }
+  {
+    id: 1, color: 1, category: 'annonce', date: '2025-04-10',
+    photo: 'images/actualites/reunion.jpg',
+    title: 'Réunion générale des étudiants — Convocation officielle',
+    excerpt: 'Le bureau des étudiants vous convie à une réunion générale pour discuter des projets du semestre.',
+    content: 'Le bureau des étudiants vous convie à une réunion générale le jeudi 15 avril 2025 à 10h00 dans l\'amphithéâtre A. Ordre du jour : présentation des activités du semestre, élection des délégués de promotion, questions diverses.\n\nLa présence de tous les étudiants est fortement recommandée.'
+  },
+  {
+    id: 2, color: 2, category: 'opportunite', date: '2025-04-05',
+    photo: 'images/actualites/clubs.jpg',
+    title: 'Appel à candidatures — Clubs étudiants 2025',
+    excerpt: 'Les inscriptions pour rejoindre les clubs étudiants sont désormais ouvertes. Ne manquez pas cette chance !',
+    content: 'Les inscriptions pour rejoindre les clubs étudiants de l\'Espace Numérique Ouvert de Saint-Louis sont désormais ouvertes. Que tu sois passionné de numérique, de débat, de sport, de culture ou de leadership, un club est fait pour toi !\n\nRemplis le formulaire en ligne ou dépose ton dossier au bureau des étudiants avant le 20 avril 2025.'
+  },
+  {
+    id: 3, color: 3, category: 'formation', date: '2025-04-01',
+    photo: 'images/actualites/atelier.jpg',
+    title: 'Atelier de développement personnel et leadership',
+    excerpt: 'Un atelier de développement personnel et de leadership est organisé pour les étudiants volontaires.',
+    content: 'Un atelier interactif sur le leadership, la communication et le développement personnel est organisé pour les étudiants volontaires. Animé par des formateurs expérimentés, cet atelier vous donnera des outils concrets pour votre vie professionnelle.\n\nDate : 30 Avril 2025 — 15h00 à 18h00. Places limitées à 30 participants.'
+  },
+  {
+    id: 4, color: 4, category: 'info', date: '2025-03-28',
+    photo: 'images/actualites/examens.jpg',
+    title: 'Calendrier des examens du 2ème semestre',
+    excerpt: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible.',
+    content: 'Le calendrier officiel des examens du deuxième semestre 2024-2025 est disponible. Consultez les dates et salles d\'examen pour votre filière sur le tableau d\'affichage ou auprès du bureau des étudiants.'
+  },
+  {
+    id: 5, color: 5, category: 'annonce', date: '2025-03-25',
+    photo: 'images/actualites/integration.jpg',
+    title: 'Résultats de la Journée d\'intégration 2025',
+    excerpt: 'La journée d\'intégration des nouveaux étudiants a été un franc succès !',
+    content: 'La journée d\'intégration des nouveaux étudiants a été un franc succès ! Plus de 200 étudiants y ont participé. Retrouvez les photos et vidéos de l\'événement dans la galerie du site.'
+  },
+  {
+    id: 6, color: 6, category: 'opportunite', date: '2025-03-20',
+    photo: 'images/actualites/bourse.jpg',
+    title: 'Bourse de mobilité — Université Numérique CHK',
+    excerpt: 'L\'Université Numérique Cheikh Hamidou Kane propose des bourses de mobilité pour les étudiants méritants.',
+    content: 'L\'Université Numérique Cheikh Hamidou Kane propose des bourses de mobilité pour les étudiants méritants souhaitant suivre des formations en ligne certifiantes. Renseignez-vous auprès du bureau des étudiants.'
+  }
 ];
 
 const DEFAULT_MEMBERS = [
@@ -66,12 +102,54 @@ const CLUB_ICONS = [
 ];
 
 const DEFAULT_EVENTS = [
-  { id: 1, color: 1, featured: true,  title: 'Journée d\'intégration 2025',        type: 'Intégration', day: '15', month: 'AVR', year: '2025', time: '9h00 — 17h00',   location: 'Campus ENO Saint-Louis',  audience: 'Tous les étudiants', description: 'Grande journée d\'accueil et d\'intégration des nouveaux étudiants.' },
-  { id: 2, color: 2, featured: false, title: 'Tournoi inter-filières de football', type: 'Sportif',     day: '22', month: 'AVR', year: '2025', time: '14h00 — 18h00', location: 'Terrain sportif ENO',      audience: '', description: 'Compétition sportive amicale entre les différentes filières.' },
-  { id: 3, color: 3, featured: false, title: 'Débattons — Édition Printemps',      type: 'Débat',       day: '30', month: 'AVR', year: '2025', time: '15h00 — 18h00', location: 'Amphithéâtre A',           audience: '', description: 'Concours de débat sur des thématiques d\'actualité.' },
-  { id: 4, color: 4, featured: false, title: 'Atelier CV & Recherche d\'emploi',   type: 'Formation',   day: '10', month: 'MAI', year: '2025', time: '9h00 — 12h00',  location: 'Salle informatique',      audience: '', description: 'Atelier pratique sur la rédaction de CV et les entretiens.' },
-  { id: 5, color: 5, featured: false, title: 'Soirée culturelle des nations',       type: 'Culturel',    day: '20', month: 'MAI', year: '2025', time: '18h00 — 22h00', location: 'Cour de l\'ENO',          audience: '', description: 'Célébration de la diversité culturelle avec danses et musique.' },
-  { id: 6, color: 6, featured: false, title: 'Conférence sur l\'entrepreneuriat',   type: 'Conférence',  day: '05', month: 'JUN', year: '2025', time: '10h00 — 13h00', location: 'Grand amphithéâtre',      audience: '', description: 'Des entrepreneurs partagent leurs expériences et conseils.' }
+  {
+    id: 1, color: 1, featured: true,
+    title: 'Hackathon BENO_SL', type: 'Hackathon',
+    photo: 'images/activites/hackathon.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: 'Tous les étudiants, toutes filières',
+    description: 'Des équipes d\'étudiants de toutes les filières relèvent un défi numérique en temps limité : idée, prototype et présentation devant un jury.'
+  },
+  {
+    id: 2, color: 2, featured: false,
+    title: 'Débattons', type: 'Débat',
+    photo: 'images/activites/debat.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Des débats entre étudiants sur des sujets d\'actualité, de société et de la vie universitaire.'
+  },
+  {
+    id: 3, color: 3, featured: false,
+    title: 'Génie en herbe', type: 'Culture générale',
+    photo: 'images/activites/genie-en-herbe.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Un jeu de questions-réponses de culture générale où les équipes des filières s\'affrontent.'
+  },
+  {
+    id: 4, color: 4, featured: false,
+    title: 'Concours d\'éloquence', type: 'Éloquence',
+    photo: 'images/activites/eloquence.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Les étudiants prennent la parole devant le public et un jury pour convaincre et émouvoir.'
+  },
+  {
+    id: 5, color: 5, featured: false,
+    title: 'Tournoi inter-filières de football et de handball', type: 'Sportif',
+    photo: 'images/activites/tournoi.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Terrain sportif', audience: 'Équipes des filières',
+    description: 'Les filières de l\'ENO s\'affrontent dans un tournoi de football et de handball.'
+  },
+  {
+    id: 6, color: 6, featured: false,
+    title: 'Soirée ciné', type: 'Loisirs',
+    photo: 'images/activites/soiree-cine.jpg',
+    day: '', month: '', year: '',
+    time: 'Horaire à préciser', location: 'Campus ENO Saint-Louis', audience: '',
+    description: 'Une projection de film entre étudiants, suivie d\'un moment d\'échange.'
+  }
 ];
 
 // ============================================================
@@ -590,8 +668,9 @@ function newsForm(item = {}) {
         <label>Contenu complet *</label>
         <textarea id="f_content" rows="5" placeholder="Texte complet de l'actualité..." required>${item.content || ''}</textarea>
       </div>
+      ${photoField(item, 'images/actualites/reunion.jpg')}
       <div class="form-group">
-        <label>Couleur de l'image</label>
+        <label>Couleur (sans photo)</label>
         <div class="color-preview">${colors}</div>
         <input type="hidden" id="f_color" value="${item.color || 1}">
       </div>
@@ -615,6 +694,7 @@ function saveNewsItem(e) {
     date:     document.getElementById('f_date').value,
     excerpt:  document.getElementById('f_excerpt').value.trim(),
     content:  document.getElementById('f_content').value.trim(),
+    photo:    document.getElementById('f_photo').value.trim(),
     color
   };
   let news = getData(KEYS.news, DEFAULT_NEWS);
@@ -694,7 +774,7 @@ function eventsForm(item = {}) {
         <label>Description *</label>
         <textarea id="f_desc" rows="4" placeholder="Description complète de l'événement..." required>${item.description || ''}</textarea>
       </div>
-      ${photoField(item, 'images/activites/journee-integration.jpg')}
+      ${photoField(item, 'images/activites/hackathon.jpg')}
       <label class="checkbox-row">
         <input type="checkbox" id="f_featured" ${item.featured ? 'checked' : ''}>
         <span>Mettre à la une (affiché en grand sur la page Événements)</span>
